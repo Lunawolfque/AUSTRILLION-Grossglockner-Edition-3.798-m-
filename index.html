@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUSTRILLION – Großglockner Edition (3.798 m)</title>
+  <style>
+    :root {
+      --bg-top: #38bdf8;
+      --bg-bottom: #0f172a;
+      --card-bg: rgba(15, 23, 42, 0.84);
+      --card-border: rgba(255, 255, 255, 0.18);
+      --accent-red: #ef4444;
+      --accent-gold: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-sky: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 48%, #0f172a 100%);
+      transition: background 1.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 18px 24px 18px 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .spotlight-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      background: radial-gradient(circle at 50% 48%, rgba(15, 23, 42, 0.12) 0%, rgba(2, 6, 23, 0.93) 100%);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.38s ease;
+    }
+
+    body.spotlight-active .spotlight-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    body.spotlight-active .app-container {
+      opacity: 0.08;
+      transform: scale(0.95) translateX(36px);
+      filter: blur(3px);
+      pointer-events: none;
+      transition: opacity 0.38s ease, transform 0.38s ease, filter 0.38s ease;
+    }
+
+    .app-container {
+      transition: opacity 0.38s ease, transform 0.38s ease, filter 0.38s ease;
+    }
+
+    .glockner-stage {
+      position: fixed;
+      left: 1.5vw;
+      bottom: 0;
+      width: 46.8vw;
+      height: 92vh;
+      z-index: 1;
+      pointer-events: none;
+      overflow: visible;
+      transform-origin: 50% 56%;
+      transition:
+        left 0.72s cubic-bezier(0.18, 0.92, 0.25, 1),
+        bottom 0.72s cubic-bezier(0.18, 0.92, 0.25, 1),
+        width 0.72s cubic-bezier(0.18, 0.92, 0.25, 1),
+        height 0.72s cubic-bezier(0.18, 0.92, 0.25, 1),
+        transform 0.78s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.5s ease;
+    }
+
+    body.spotlight-active .glockner-stage {
+      z-index: 6;
+      left: 50%;
+      bottom: 50%;
+      width: min(940px, 96vw);
+      height: min(86vh, 880px);
+      pointer-events: auto;
+    }
+
+    .glockner-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Sofort erkennbare Tier- & Kategorie-Animationen */
+    .stage-aura {
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    body.spotlight-active .stage-aura {
+      opacity: 1;
+    }
+
+    .tier-signpost {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(18px) scale(0.92);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    body.spotlight-active .tier-signpost {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .tier-badge-ribbon {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(-20px) scale(0.88);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    body.spotlight-active .tier-badge-ribbon {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .tier-motion-lines {
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    body.spotlight-active .tier-motion-lines {
+      opacity: 1;
+    }
+
+    @keyframes speedStreak {
+      0% { transform: translateY(42px) scaleY(0.75); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(-68px) scaleY(1.25); opacity: 0; }
+    }
+
+    @keyframes starBurst {
+      0% { transform: scale(0.84) rotate(0deg); opacity: 0.7; }
+      50% { transform: scale(1.28) rotate(22deg); opacity: 1; }
+      100% { transform: scale(0.84) rotate(45deg); opacity: 0.7; }
+    }
+
+    @keyframes pulseAuraStandard {
+      0%, 100% { transform: scale(0.98); opacity: 0.42; }
+      50% { transform: scale(1.05); opacity: 0.68; }
+    }
+    @keyframes pulseAuraInsider {
+      0%, 100% { transform: scale(0.95) translateY(0px); opacity: 0.62; }
+      50% { transform: scale(1.13) translateY(-10px); opacity: 0.95; }
+    }
+    @keyframes pulseAuraDeep {
+      0%, 100% { transform: scale(0.94) rotate(-6deg); opacity: 0.78; }
+      50% { transform: scale(1.22) rotate(12deg); opacity: 1; }
+    }
+    @keyframes pulseAuraAustrillion {
+      0% { transform: scale(0.9) rotate(0deg); opacity: 0.9; }
+      50% { transform: scale(1.34) rotate(180deg); opacity: 1; }
+      100% { transform: scale(0.9) rotate(360deg); opacity: 0.9; }
+    }
+
+    @keyframes ribbonPopStandard {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    @keyframes ribbonPopInsider {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(-1.4deg); }
+    }
+    @keyframes ribbonPopDeep {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.07) rotate(1.6deg); }
+    }
+    @keyframes ribbonPopAustrillion {
+      0%, 100% { transform: scale(1.02) rotate(-1.5deg); }
+      50% { transform: scale(1.11) rotate(1.8deg); }
+    }
+
+    .ribbon-anim-standard { animation: ribbonPopStandard 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .ribbon-anim-insider { animation: ribbonPopInsider 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .ribbon-anim-deep { animation: ribbonPopDeep 0.95s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .ribbon-anim-austrillion { animation: ribbonPopAustrillion 0.65s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+    .aura-standard { animation: pulseAuraStandard 2.0s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .aura-insider { animation: pulseAuraInsider 1.35s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .aura-deep { animation: pulseAuraDeep 1.05s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .aura-austrillion { animation: pulseAuraAustrillion 1.8s linear infinite; transform-box: fill-box; transform-origin: center; }
+
+    .streak-anim { animation: speedStreak 0.72s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    .burst-anim { animation: starBurst 1.15s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+    @keyframes climberSurgeStandard {
+      0% { transform: translateY(0) scale(1.22); }
+      45% { transform: translateY(-16px) scale(1.36); }
+      100% { transform: translateY(0) scale(1.22); }
+    }
+    @keyframes climberSurgeInsider {
+      0% { transform: translateY(0) scale(1.32) rotate(0deg); }
+      35% { transform: translateY(-28px) scale(1.56) rotate(-14deg); }
+      70% { transform: translateY(-12px) scale(1.42) rotate(11deg); }
+      100% { transform: translateY(0) scale(1.32) rotate(0deg); }
+    }
+    @keyframes climberSurgeDeep {
+      0% { transform: translateY(0) scale(1.44) rotate(0deg); }
+      30% { transform: translateY(-42px) scale(1.78) rotate(-22deg); }
+      65% { transform: translateY(-18px) scale(1.58) rotate(16deg); }
+      100% { transform: translateY(0) scale(1.44) rotate(0deg); }
+    }
+    @keyframes climberSurgeAustrillion {
+      0% { transform: translateY(0) scale(1.62) rotate(0deg); filter: drop-shadow(0 0 12px #fde047); }
+      25% { transform: translateY(-58px) scale(2.12) rotate(-28deg); filter: drop-shadow(0 0 34px #fde047); }
+      55% { transform: translateY(-34px) scale(1.92) rotate(24deg); filter: drop-shadow(0 0 46px #f59e0b); }
+      80% { transform: translateY(-46px) scale(2.04) rotate(-14deg); filter: drop-shadow(0 0 40px #fde047); }
+      100% { transform: translateY(0) scale(1.62) rotate(0deg); filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.95)); }
+    }
+
+    .surge-standard .climber-bob { animation: climberSurgeStandard 1.0s ease-out 2; }
+    .surge-insider .climber-bob { animation: climberSurgeInsider 0.95s ease-out 2; }
+    .surge-deep .climber-bob { animation: climberSurgeDeep 0.95s ease-out 2; }
+    .surge-austrillion .climber-bob { animation: climberSurgeAustrillion 0.95s ease-in-out 3; }
+
+    .spotlight-hud {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      z-index: 8;
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid rgba(253, 224, 71, 0.45);
+      backdrop-filter: blur(16px);
+      border-radius: 999px;
+      padding: 12px 26px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.78);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    body.spotlight-active .spotlight-hud {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .spotlight-hud-tier {
+      font-weight: 900;
+      font-size: 1.75rem;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .spotlight-hud-gain {
+      font-weight: 900;
+      font-size: 1.55rem;
+      color: #fde047;
+      background: rgba(245, 158, 11, 0.2);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .spotlight-skip-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .spotlight-skip-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .climber-group {
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+    }
+
+    .climber-bob {
+      animation: climberBob 2.2s ease-in-out infinite;
+    }
+
+    @keyframes climberBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .summit-pulse {
+      animation: summitGlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes summitGlow {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 3;
+      width: min(560px, 48vw);
+      max-width: 100%;
+      margin-right: 1vw;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 26px 28px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .at-flag {
+      width: 28px;
+      height: 20px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #ed2939 0% 33.3%, #ffffff 33.3% 66.6%, #ed2939 66.6% 100%);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.32rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #ffffff, #fde047);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stats-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.gold {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde047;
+    }
+
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-box {
+      text-align: center;
+      padding: 10px 0 6px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      max-width: 520px;
+      margin: 0 auto 20px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .rule-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+
+    .rule-card strong {
+      display: block;
+      font-size: 0.86rem;
+      margin-bottom: 2px;
+      color: #f8fafc;
+    }
+
+    .rule-card span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      display: block;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 22px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #0f172a;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .zone-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.13);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 7px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .timer-wrap {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #fde047, #ef4444);
+      transition: width 0.25s linear;
+    }
+
+    .question-meta {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fde047;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .question-text {
+      font-size: 1.42rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 16px;
+    }
+
+    .input-group {
+      position: relative;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .answer-input {
+      flex: 1;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      font-size: 1.02rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .answer-input:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.16);
+    }
+
+    .answer-input.shake {
+      animation: shake 0.36s ease;
+      border-color: #ef4444;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .submit-btn {
+      padding: 0 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .autocorrect-bar {
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ac-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ac-chip:hover {
+      background: rgba(56, 189, 248, 0.3);
+    }
+
+    .not-found-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .not-found-banner.visible {
+      display: flex;
+    }
+
+    .tried-list {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .round-result {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .tier-standard { background: rgba(148, 163, 184, 0.25); color: #e2e8f0; border: 1px solid #94a3b8; }
+    .tier-insider { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid #10b981; }
+    .tier-deep { background: rgba(56, 189, 248, 0.24); color: #7dd3fc; border: 1px solid #38bdf8; }
+    .tier-austrillion {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(239, 68, 68, 0.35));
+      color: #fde047;
+      border: 1px solid #fde047;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.35);
+    }
+    .tier-miss { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+
+    .ac-applied-note {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .meters-gained {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fde047;
+      margin: 4px 0;
+    }
+
+    .explanation-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: #e2e8f0;
+      font-size: 0.89rem;
+      line-height: 1.48;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .summary-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .final-altitude {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fde047, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .highscore-box {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .highscore-box strong {
+      color: #fde047;
+      font-size: 0.96rem;
+    }
+
+    .new-record-pill {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #0f172a;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .history-list {
+      max-height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+    }
+
+    .end-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    @media (max-width: 1020px) {
+      body {
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 14px;
+      }
+      .glockner-stage {
+        position: relative;
+        left: 0;
+        bottom: 0;
+        width: 90%;
+        height: 252px;
+        transform: scale(0.95);
+        transform-origin: center;
+        border-radius: 20px;
+        margin: 0 auto 12px;
+        border: 1px solid rgba(255,255,255,0.16);
+      }
+      body.spotlight-active .glockner-stage {
+        position: fixed;
+        left: 50%;
+        bottom: 50%;
+        width: min(94vw, 520px);
+        height: min(62vh, 460px);
+        margin: 0;
+      }
+      .app-container {
+        margin-right: 0;
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .rules-grid {
+        grid-template-columns: 1fr;
+      }
+      .app-container {
+        padding: 18px 16px;
+      }
+      .question-text {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="spotlight-backdrop" id="spotlightBackdrop" title="Klicken zum Fortsetzen"></div>
+
+  <div class="spotlight-hud" id="spotlightHud">
+    <span class="spotlight-hud-tier" id="spotlightTierLabel">🌌 One in an Austrillion!</span>
+    <span class="spotlight-hud-gain" id="spotlightGainLabel">+422 m</span>
+    <button type="button" class="spotlight-skip-btn" id="spotlightSkipBtn">Weiter →</button>
+  </div>
+
+  <div class="glockner-stage" id="glocknerStage" aria-label="Großglockner Berg mit Kletterer">
+    <svg class="glockner-svg" id="glocknerSvg" viewBox="0 65 700 845" preserveAspectRatio="xMidYMax meet">
+      <defs>
+        <linearGradient id="rockDark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#334155" />
+          <stop offset="55%" stop-color="#1e293b" />
+          <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+        <linearGradient id="rockLight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#475569" />
+          <stop offset="100%" stop-color="#1e293b" />
+        </linearGradient>
+        <linearGradient id="snowCap" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="70%" stop-color="#e0f2fe" />
+          <stop offset="100%" stop-color="#bae6fd" />
+        </linearGradient>
+        <linearGradient id="glacierGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.45" />
+        </linearGradient>
+        <linearGradient id="trailGrad" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#10b981" />
+          <stop offset="50%" stop-color="#38bdf8" />
+          <stop offset="100%" stop-color="#fde047" />
+        </linearGradient>
+      </defs>
+
+      <g class="stage-aura" id="stageAuraGroup">
+        <circle id="auraRingOuter" cx="350" cy="460" r="365" fill="none" stroke="#fde047" stroke-width="6" stroke-dasharray="22,14" opacity="0.78" />
+        <circle id="auraRingInner" cx="350" cy="460" r="300" fill="rgba(253, 224, 71, 0.14)" stroke="#38bdf8" stroke-width="4.5" opacity="0.9" />
+        <g id="auraStarburst" class="burst-anim" transform="translate(350, 460)">
+          <polygon points="0,-295 34,-44 295,0 34,44 0,295 -34,44 -295,0 -34,-44" fill="rgba(253, 224, 71, 0.13)" />
+          <polygon points="-210,-210 -20,-28 210,-210 28,20 210,210 20,28 -210,210 -28,-20" fill="rgba(56, 189, 248, 0.12)" />
+        </g>
+      </g>
+
+      <g class="tier-motion-lines" id="tierMotionLines">
+        <g id="motionStreaksGroup" class="streak-anim" stroke="#fde047" stroke-width="5" stroke-linecap="round" opacity="0.95">
+          <line x1="88" y1="740" x2="88" y2="605" />
+          <line x1="126" y1="695" x2="126" y2="545" />
+          <line x1="164" y1="645" x2="164" y2="495" />
+          <line x1="536" y1="710" x2="536" y2="565" />
+          <line x1="574" y1="655" x2="574" y2="505" />
+          <line x1="612" y1="595" x2="612" y2="445" />
+        </g>
+      </g>
+
+      <g class="tier-badge-ribbon" id="tierBadgeRibbon" transform="translate(350, 86)">
+        <rect id="ribbonBg" x="-355" y="-44" width="710" height="88" rx="44" fill="rgba(15, 23, 42, 0.98)" stroke="#fde047" stroke-width="5" />
+        <text id="ribbonTierText" x="0" y="13" text-anchor="middle" fill="#fde047" font-size="38" font-weight="900" letter-spacing="1.5" stroke="rgba(0, 0, 0, 0.55)" stroke-width="1.1" paint-order="stroke">
+          🌌 ONE IN AN AUSTRILLION! (+422 m)
+        </text>
+      </g>
+
+      <g class="tier-signpost" id="tierSignpost" transform="translate(350, 868)">
+        <rect id="signpostBg" x="-330" y="-32" width="660" height="62" rx="20" fill="rgba(15, 23, 42, 0.97)" stroke="#38bdf8" stroke-width="3" />
+        <text id="signpostSubText" x="0" y="8" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="900">
+          Kategorie-Stufe • Maximaler Gipfelschub
+        </text>
+      </g>
+
+      <polygon points="0,900 0,540 120,620 230,500 350,640 0,900" fill="#0f172a" opacity="0.45" />
+      <polygon points="700,900 700,510 560,610 470,520 380,660 700,900" fill="#0f172a" opacity="0.5" />
+
+      <polygon points="-20,900 185,430 355,105 535,450 720,900" fill="url(#rockDark)" />
+      <polygon points="-20,900 185,430 250,530 130,900" fill="url(#rockLight)" opacity="0.85" />
+      <polygon points="355,105 535,450 430,490 355,220" fill="#0f172a" opacity="0.55" />
+
+      <polygon points="295,355 355,220 405,365 365,580 315,550" fill="url(#glacierGrad)" />
+
+      <polygon
+        points="355,105 282,252 318,236 340,268 355,244 374,270 398,238 432,258"
+        fill="url(#snowCap)"
+      />
+
+      <g font-size="14" font-weight="800" fill="#e2e8f0" opacity="0.82">
+        <line x1="150" y1="740" x2="215" y2="740" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="1.5" />
+        <text x="68" y="745">1.000 m</text>
+
+        <line x1="205" y1="545" x2="275" y2="545" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="1.5" />
+        <text x="122" y="550">2.000 m</text>
+
+        <line x1="265" y1="340" x2="325" y2="340" stroke="#bae6fd" stroke-dasharray="4,4" stroke-width="1.5" />
+        <text x="180" y="345">3.000 m</text>
+      </g>
+
+      <path
+        id="fullRoutePath"
+        d="M 165 815 Q 172 778 195 740 C 212 675, 222 605, 235 545 C 252 472, 274 405, 295 340 C 316 258, 336 180, 355 105"
+        fill="none"
+        stroke="rgba(255, 255, 255, 0.24)"
+        stroke-width="5"
+        stroke-dasharray="8,7"
+        stroke-linecap="round"
+      />
+
+      <path
+        id="climbedRoutePath"
+        d="M 165 815 L 165 815"
+        fill="none"
+        stroke="url(#trailGrad)"
+        stroke-width="6"
+        stroke-linecap="round"
+      />
+
+      <g class="summit-pulse" transform="translate(355, 105)">
+        <circle cx="0" cy="-18" r="24" fill="rgba(253, 224, 71, 0.24)" />
+        <line x1="0" y1="4" x2="0" y2="-40" stroke="#fde047" stroke-width="4" stroke-linecap="round" />
+        <line x1="-12" y1="-27" x2="12" y2="-27" stroke="#fde047" stroke-width="4" stroke-linecap="round" />
+        <rect x="-64" y="-72" width="128" height="26" rx="7" fill="rgba(15, 23, 42, 0.9)" stroke="#fde047" stroke-width="1.5" />
+        <text x="-56" y="-54" fill="#fde047" font-size="12.5" font-weight="900">✝️ 3.798 m GIPFEL</text>
+      </g>
+
+      <g id="climberGroup" class="climber-group" transform="translate(165, 815)">
+        <g class="climber-bob">
+          <rect x="-15" y="-27" width="10" height="17" rx="3" fill="#ef4444" stroke="#fecaca" stroke-width="1.2" />
+          <path d="M -3 -10 L -10 2 M 3 -10 L 9 1" stroke="#0f172a" stroke-width="4" stroke-linecap="round" />
+          <rect x="-7" y="-26" width="14" height="17" rx="4" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2" />
+          <circle cx="1" cy="-32" r="6.5" fill="#fde68a" />
+          <path d="M -6 -34 Q 1 -43 8 -34 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1" />
+          <line x1="9" y1="-18" x2="18" y2="4" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+      </g>
+
+      <rect x="-20" y="815" width="740" height="90" fill="#14532d" opacity="0.75" />
+    </svg>
+  </div>
+
+  <main class="app-container">
+    <header class="header-bar">
+      <div class="brand">
+        <div class="at-flag"></div>
+        <div>
+          <div class="brand-title">AUSTRILLION</div>
+          <div class="brand-sub" id="dbCounterSub">Gipfelsturm auf den Großglockner • Einträge werden gezählt...</div>
+        </div>
+      </div>
+      <div class="stats-pills">
+        <div class="pill" id="roundPill">Runde 1 / 9</div>
+        <div class="pill gold" id="altitudePill">⛰️ 0 m / 3.798 m</div>
+      </div>
+    </header>
+
+    <section class="screen active" id="startScreen">
+      <div class="hero-box">
+        <div class="hero-badge">🇦🇹 Österreich-Edition • Großglockner (3.798 m)</div>
+        <h1 class="hero-title">Erklimme den Großglockner mit Österreich-Wissen!</h1>
+        <p class="hero-desc">
+          Um den Gipfel brauchst du 9 One in an Austrillion-Treffer Landungen (9 × 422 m = 3.798 m)
+        </p>
+
+        <div class="rules-grid">
+          <div class="rule-card">
+            <strong>🥾 Alltagstauglich (+200 m)</strong>
+            <span>Solider Basisschritt bergauf – bringt dich bis zur Baumgrenze.</span>
+          </div>
+          <div class="rule-card">
+            <strong>🤙 Leiwand (+270 m)</strong>
+            <span>Starker Schritt – führt dich deutlich höher ins Felsgelände.</span>
+          </div>
+          <div class="rule-card">
+            <strong>🥨 Schmankerl (+322 m)</strong>
+            <span>Richtig starker Aufstieg – bringt dich nah an die Gipfelregion.</span>
+          </div>
+          <div class="rule-card">
+            <strong>🌌 One in an Austrillion (+422 m)</strong>
+            <span>Macht den entscheidenden Unterschied bis ganz nach oben auf 3.798 m!</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="startBtn">Aufstieg starten ⛰️</button>
+      </div>
+    </section>
+
+    <section class="screen" id="gameScreen">
+      <div class="zone-banner">
+        <span id="zoneLabel">🌲 Zone 1: Talboden & Alm (0 – 1.200 m)</span>
+        <span id="timerText">⏱️ 30s</span>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+
+      <div id="questionArea">
+        <div class="question-meta" id="categoryLabel">Kategorie</div>
+        <h2 class="question-text" id="questionText">Nenne einen See in Österreich.</h2>
+
+        <div class="not-found-banner" id="notFoundBanner">
+          <span>❌ Nicht gefunden.</span>
+          <span id="attemptCountLabel" style="font-size:0.78rem; opacity:0.85;"></span>
+        </div>
+
+        <form id="answerForm" autocomplete="off">
+          <div class="input-group">
+            <input
+              type="text"
+              id="answerInput"
+              class="answer-input"
+              placeholder="Deine Antwort eintippen..."
+              required
+            />
+            <button type="submit" class="submit-btn">Prüfen</button>
+          </div>
+        </form>
+
+        <div class="autocorrect-bar" id="autocorrectBar"></div>
+        <div class="tried-list" id="triedList"></div>
+      </div>
+
+      <div id="resultArea" style="display:none;">
+        <div class="round-result">
+          <div class="tier-badge" id="resTierBadge">AUSTRILLION</div>
+          <div id="resAcNote" class="ac-applied-note" style="display:none;"></div>
+          <h3 id="resAnswerTitle" style="font-size:1.35rem; margin-bottom:4px;">Antwort</h3>
+          <div class="meters-gained" id="resMeters">+380 m</div>
+          <div class="explanation-box" id="resComment"></div>
+          <button class="btn-primary" id="nextRoundBtn">Weiter klettern →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="endScreen">
+      <div class="summary-header">
+        <div class="hero-badge" id="endRankBadge">Gipfelstürmer</div>
+        <div class="final-altitude" id="finalAltitudeText">3.798 m</div>
+        <p id="finalSummarySub" style="color:var(--text-muted); font-size:0.95rem; margin-top:4px;"></p>
+      </div>
+
+      <div class="highscore-box" id="highscoreBox">
+        <div>
+          <div style="font-size:0.75rem; color:var(--text-muted);">🏆 Persönlicher Rekord (dieses Gerät)</div>
+          <strong id="highscoreValueText">0 m</strong>
+          <span id="highscoreMetaText" style="font-size:0.76rem; color:var(--text-muted); margin-left:6px;"></span>
+        </div>
+        <span class="new-record-pill" id="newRecordBadge" style="display:none;">Neuer Rekord!</span>
+      </div>
+
+      <div class="history-list" id="historyList"></div>
+
+      <div class="end-actions">
+        <button class="btn-secondary" id="copyResultBtn" style="flex:1;">📋 Ergebnis kopieren</button>
+        <button class="btn-primary" id="restartBtn" style="flex:1;">Nochmal klettern ⛰️</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MAX_ALTITUDE = 3798;
+    const ROUND_TIME = 30;
+
+    const QUESTIONS_DB = [{"category": "Geografie • Gewässer", "question": "Nenne einen See in Österreich.", "answers": {"standard": ["Wörthersee", "Neusiedler See", "Attersee", "Bodensee", "Traunsee", "Wolfgangsee", "Mondsee", "Millstätter See", "Zeller See", "Achensee", "Hallstätter See"], "insider": ["Ossiacher See", "Faaker See", "Weißensee", "Grundlsee", "Altausseer See", "Plansee", "Heiterwanger See", "Irrsee", "Wallersee", "Mattsee", "Obertrumer See", "Fuschlsee", "Lunzer See", "Erlaufsee", "Laudachsee", "Klopeiner See", "Keutschacher See", "Pressegger See", "Afritzer See", "Brennsee", "Turracher See", "Längsee", "Haldensee", "Vilsalpsee", "Fernsteinsee", "Blindsee", "Piburger See", "Schwarzsee", "Hintersteiner See", "Walchsee", "Thiersee", "Reintaler See", "Offensee", "Almsee", "Langbathsee", "Toplitzsee", "Ödensee", "Leopoldsteiner See", "Lünersee", "Körbersee"], "deep": ["Gosausee", "Vorderer Langbathsee", "Hinterer Langbathsee", "Gleinkersee", "Buchsee", "Krottensee", "Riesachsee", "Duisitzkarsee", "Giglachseen", "Wildsee", "Fuschertörlsee", "Mittersee", "Obersee", "Untersee", "Schwarzer See", "Blauer See", "Moosalmsee", "Durlaßboden", "Stausee Ottenstein", "Neufelder See", "Rohrbacher Teich", "Stubenbergsee", "Packstausee", "Hirzmannstausee", "Sobothstausee", "Hafnersee", "Rauschelesee", "Turnersee", "Goggausee", "Flatschacher See", "Maltschacher See", "Kraigersee", "Urbansee", "Wolayersee", "Zollnersee", "Oberer Weissensee", "Unterer Weissensee", "Spullersee", "Formarinsee", "Silvretta-Stausee", "Kops-Stausee", "Vermuntstausee", "Bödele-Stausee", "Wiestalstausee", "Wörschachklamm", "Steirischer Bodensee"], "austrillion": ["Kammersee", "Seewaldsee", "Zireiner See", "Drachensee", "Ehrwalder See", "Mittersee am Dachstein", "Taferlklaussee", "Wienerwaldsee", "Sophienalpen-Teich", "Gösselsdorfer See", "Kleinsee", "Sonntagssee", "Zicksee", "St. Martins Therme See", "Höllensteinsee", "Wienerwaldstausee", "Stausee Klaus", "Lanser See", "Möserer See", "Seefelder See", "Wildmoossee", "Hechtsee", "Berglsteiner See", "Buchackersee", "Krumsee", "Schwansee", "Böhmischer See", "Thurner See", "Sölkseen", "Oberer Giglachsee", "Unterer Giglachsee", "Etrachsee", "Hüttensee", "Knappenberg", "Gurksee", "Mittertrixner See", "Oberer Goggausee", "Unterer Goggausee", "Wörthersee Nord", "Wörthersee Süd"]}}, {"category": "Kulinarik • Süßes & Gebäck", "question": "Nenne eine typisch österreichische Mehlspeise oder Süßspeise.", "answers": {"standard": ["Kaiserschmarrn", "Sachertorte", "Apfelstrudel", "Topfenstrudel", "Germknödel", "Palatschinken", "Mozartkugel", "Linzer Torte", "Krapfen", "Marillenknödel", "Salzburger Nockerl", "Buchteln", "Gugelhupf", "Vanillekipferl", "Punschkrapfen", "Cremeschnitte", "Mohnnudeln", "Zwetschkenknödel", "Kardinalschnitte", "Schaumrolle"], "insider": ["Esterhazytorte", "Nussbeugel", "Mohnbeugel", "Powidltascherl", "Scheiterhaufen", "Milchrahmstrudel", "Biskuitroulade", "Linzer Augen", "Kokosbusserl", "Rumkugeln", "Ischler Törtchen", "Strauben", "Kletzenbrot", "Reindling", "Striezel", "Topfennockerl", "Topfenkolatsche", "Mohnzelten", "Waldviertler Mohnzelten", "Pofesen", "Nussstrudel", "Mohnstrudel", "Lebkuchen"], "deep": ["Schneeball", "Wachauer Marillenknödel", "Zimtschnecken", "Mohntorte", "Nusstorte", "Schokotorte", "Marillenkuchen", "Zwetschkenkuchen", "Topfenkuchen", "Rhabarberkuchen", "Kirschkuchen", "Apfelkuchen", "Marmorgugelhupf", "Schokogugelhupf", "Kipferl", "Brioche", "Croissant", "Mohnflesserl", "Salzstangerl", "Kümmelstangerl", "Sonnenblumenweckerl", "Kürbiskernweckerl", "Dinkelweckerl", "Zwetschkenfleck", "Marillenfleck", "Kirschenmichel", "Apfelmichel", "Topfenknödel", "Powidlnockerl", "Mohnbuchteln", "Nußbuchteln", "Topfenbuchteln", "Krapferl", "Schmalznudel", "Auszogne", "Bauernschmaus-Gebäck", "Striezel mit Mohn", "Striezel mit Nüssen", "Kletzenstriezel", "Allerheiligenstriezel", "Nikolokrapfen", "Faschingskrapfen", "Marmorkuchen", "Sacherkuchen", "Malakoff-Torte", "Esterhazy-Schnitte", "Punschtorte", "Schwarzwälder Kirschtorte", "Topfentorte", "Joghurt-Marillen-Torte", "Erdbeertorte", "Himbeertorte", "Ribiseltorte", "Kirschtorte", "Nusskipferl", "Mohnkipferl", "Butterkipferl", "Salzburger Kipferl", "Laugenstangerl", "Mohnweckerl", "Sesamweckerl", "Kornspitz", "Ciabatta-Weckerl"], "austrillion": ["Malakofftorte", "Rehrücken", "Dobostorte", "Spanische Windtorte", "Bauernkrapfen", "Kiachl", "Pinze", "Prügeltorte", "Hollerkoch", "Dukatenbuchteln", "Kürbisstrudel", "Zaunerstollen", "Grazer Uhrturmtorte", "Rigo Jancsi", "Indianerkrapfen", "Heidesand", "Marzipankartoffeln", "Kastaniencreme", "Maroniherzen", "Kletzenstrudel"]}}, {"category": "Alpinismus • Gipfel", "question": "Nenne einen Berg in Österreich.", "answers": {"standard": ["Großglockner", "Wildspitze", "Dachstein", "Schneeberg", "Großvenediger", "Kitzsteinhorn", "Hahnenkamm", "Patscherkofel", "Schöckl", "Hochkönig", "Watzmann", "Rax", "Semmering", "Ötscher"], "insider": ["Traunstein", "Schafberg", "Untersberg", "Nordkette", "Hafelekar", "Arlberg", "Silvretta", "Piz Buin", "Grünberg", "Feuerkogel", "Schesaplana", "Sonnblick", "Ankogel", "Dobratsch", "Weißkugel", "Similaun", "Zuckerhütl", "Olperer", "Hochfeiler", "Habicht", "Serles", "Wilder Kaiser", "Ellmauer Halt", "Birkkarspitze", "Valluga", "Diedamskopf", "Kanisfluh", "Pfänder", "Kahlenberg", "Leopoldsberg", "Hermannskogel", "Geschriebenstein", "Hochschwab", "Grimming", "Großer Priel", "Spitzmauer", "Kasberg", "Katrin", "Loser", "Zirbitzkogel", "Koralpe", "Saualpe", "Petzen"], "deep": ["Reißeck", "Hochgolling", "Preber", "Dürrenstein", "Hochkar", "Gaisberg", "Zwölferhorn", "Tennengebirge", "Hagengebirge", "Hochalmspitze", "Hoher Sonnblick", "Hoher Dachstein", "Kampenwand", "Stuhleck", "Wechsel", "Hirschenkogel", "Speikkogel", "Zinken", "Gamsfeld", "Hochtor", "Großes Wiesbachhorn", "Kleines Wiesbachhorn", "Johannisberg", "Bärenkopf", "Imbachhorn", "Schmittenhöhe", "Maiskogel", "Dachstein-Südwand", "Hunerkogel", "Hochwechsel", "Fischbacher Alpen", "Gleinalpe", "Stubalpe", "Packalpe", "Seetaler Alpen", "Rottenmanner Tauern", "Wölzer Tauern", "Schladminger Tauern", "Radstädter Tauern", "Nockberge", "Karawanken", "Hochobir", "Gailtaler Alpen", "Karnische Alpen", "Lienzer Dolomiten", "Stubaier Alpen", "Ötztaler Alpen", "Zillertaler Alpen", "Kitzbüheler Alpen", "Rofan", "Karwendel", "Lechtaler Alpen", "Allgäuer Alpen", "Bregenzerwaldgebirge", "Rätikon", "Verwall"], "austrillion": ["Schrammacher", "Parseierspitze", "Ameringkogel", "Mittagskogel", "Säuleck", "Gippel", "Göller", "Peilstein", "Kreuzberg", "Buchberg", "Lantschfeld", "Schafbergspitze", "Racherin", "Kieneck", "Unterberg", "Hocheck", "Hohe Wand", "Königsstuhl", "Eisenhut", "Koschuta", "Große Sandspitze", "Laserzwand"]}}, {"category": "Sprache • Austriazismen", "question": "Nenne ein typisch österreichisches Wort (Austriazismus).", "answers": {"standard": ["Oida", "Servus", "Leiwand", "Jause", "Paradeiser", "Erdäpfel", "Karfiol", "Palatschinke", "Sackerl", "Semmel", "Topfen", "Schlagobers", "Marille", "Kren", "Fisolen", "Ribisel", "Zwetschke", "Melanzani", "Vogerlsalat", "Eierschwammerl", "Kukuruz", "Powidl", "Germ", "Stiege", "Trafik", "Jänner", "Feber", "Heuer", "Gwand", "Patschen", "Haube", "Polster", "Tuchent", "Kasten", "Mistkübel"], "insider": ["Haberer", "Hackeln", "Hackler", "Tschick", "Tschik", "Beisl", "Heuriger", "Stamperl", "Pfiff", "Seidl", "Krügerl", "Gespritzter", "Verlängerter", "Melange", "Einspänner", "Brauner", "Kapuziner", "Franziskaner", "Fiaker", "Bim", "Öffi", "Pickerl", "Taferlklassler", "Matura", "Wappler", "Trottel", "Gfrast", "Fetzenschädel", "Schmäh", "Grantig", "Hawara", "Wurstsemmel", "Leberkässemmel", "Schmarrn"], "deep": ["Abwasch", "Anrainer", "Auslagen", "Beuschel", "Blunzn", "Deka", "Dekagramm", "Eitrige", "Faschiertes", "Fetzen", "Gelse", "Gschropp", "Hendl", "Hupfer", "Kiberer", "Kieberer", "Klumpert", "Knödel", "Kohl", "Kraut", "Kracherl", "Lulatsch", "Maroni", "Nockerl", "Obers", "Pflanz", "Reindl", "Scherzel", "Schnackerl", "Schupfen", "Schwammerl", "Sessel", "Spagat", "Spezi", "Verkühlt", "Wuchteln", "Zores", "Luster", "Pummerin", "Rumpelkammer", "Schlapfen", "Schuhband", "Stockerl", "Faschingskrapfen", "Fleckerl", "Grießkoch", "Kukuruzkolben", "Mehlbeutel", "Punsch", "Raunzerei", "Schmankerl", "Spitalschwester", "Tafelspitz", "Wachauer Laberl", "Zwiebelrostbraten", "Bühel", "Dutt", "Gfrett", "Hauptsach", "Kappel", "Kipferl", "Lackerl", "Leiberl", "Maus", "Muck", "Oachkatzl", "Pflaster", "Plutzer", "Putzfetzen", "Ratsch", "Räumung", "Rucksack", "Scheißerl", "Schlawiner", "Schnaps", "Schuster", "Schwammerlsucher", "Seitenstechen", "Spital", "Stadel", "Strawanzer", "Tafel", "Tschickbude", "Tüchl", "Überzieher", "Uhrzeiger", "Umstand", "Urlaub", "Vormittag", "Wachauer", "Wamper", "Watsch'n", "Wirtshaus", "Zuckerl", "Zugabe", "Zwetschkenröster"], "austrillion": ["Bummerl", "Gstättn", "Hatscher", "Ritschert", "Strizzi", "Tschopperl", "Urli", "Zniachtl", "Matschker", "Büchl", "Hupfauf", "Fetzerei", "Gaudenz", "Gspusi", "Haderlumpen", "Nudlaug", "Oachkatzlschwoaf", "Tatscherl", "Unbill", "Zwickel"]}}, {"category": "Geschichte & Kultur • Persönlichkeiten", "question": "Nenne eine bekannte österreichische Persönlichkeit", "answers": {"standard": ["Arnold Schwarzenegger", "Schwarzenegger", "Wolfgang Amadeus Mozart", "Mozart", "Sisi", "Kaiserin Elisabeth", "Kaiser Franz Joseph", "Maria Theresia", "Niki Lauda", "Falco", "Sigmund Freud", "Gustav Klimt", "Franz Schubert", "Johann Strauss", "Joseph Haydn"], "insider": ["Egon Schiele", "Oskar Kokoschka", "Friedensreich Hundertwasser", "Anton Bruckner", "Gustav Mahler", "Stefan Zweig", "Arthur Schnitzler", "Thomas Bernhard", "Elfriede Jelinek", "Ingeborg Bachmann", "Hermann Maier", "Marcel Hirscher", "Dominic Thiem", "David Alaba", "Christoph Waltz", "Romy Schneider", "Udo Jürgens", "Peter Alexander", "Hans Moser", "Andreas Hofer", "Prinz Eugen", "Erzherzog Johann", "Bruno Kreisky", "Ferdinand Porsche", "Franz Klammer", "Toni Sailer", "Thomas Muster", "Jochen Rindt", "Gerhard Berger", "Toto Wolff", "Marko Arnautovic", "Anna Fenninger", "Anna Veith", "Annemarie Moser-Pröll", "Josef Hader", "Helmut Qualtinger", "Adolf Hitler", "Hitler"], "deep": ["Bertha von Suttner", "Lise Meitner", "Erwin Schrödinger", "Viktor Frankl", "Konrad Lorenz", "Karl Landsteiner", "Christian Doppler", "Ernst Mach", "Hedy Lamarr", "Billy Wilder", "Fritz Lang", "Michael Haneke", "Franz Ferdinand", "Metternich", "Leopold Figl", "Julius Raab", "Karl Renner", "Ferdinand Georg Waldmüller", "Peter Handke", "Thomas Brezina", "Christine Nöstlinger", "Daniel Kehlmann", "Nikolaus Harnoncourt", "Herbert von Karajan", "Carlos Kleiber", "Zubin Mehta", "Riccardo Muti", "Elisabeth Schwarzkopf", "Irmgard Seefried", "Erich Kunz", "Wolfgang Windgassen", "Waldemar Kmentt", "Paula Wessely", "Attila Hörbiger", "Christian Hörbiger", "Mavie Hörbiger", "Tobias Moretti", "Ursula Strauss", "Birgit Minichmayr", "Nina Proll", "Karl Markovics", "Simon Schwarz", "Roland Düringer", "Alfred Dorfer", "Gunkl", "Günther Paal", "Lukas Resetarits", "Conchita Wurst", "JJ", "Teya & Salena", "Toni Polster", "Herbert Prohaska", "Hans Krankl", "Andreas Herzog", "Marcel Sabitzer", "Konrad Laimer", "Xaver Schlager", "Christoph Baumgartner", "Michael Gregoritsch", "Stefan Posch", "Philipp Lienhart", "Alexander Schlager", "Patrick Pentz", "Stefan Kraft", "Gregor Schlierenzauer", "Andreas Goldberger", "Toni Innauer", "Armin Kogler", "Hubert Neuper", "Daniel Tschofenig", "Jan Hörl", "Eva Pinkelnig", "Chiara Kreuzer", "Jacqueline Seifriedsberger", "Benjamin Karl", "Anna Gasser", "Alessandro Hämmerle", "Matthias Mayer", "Vincent Kriechmayr", "Marco Schwarz", "Manuel Feller", "Katharina Liensberger", "Katharina Truppe", "Cornelia Hütter", "Stephanie Venier", "Mirjam Puchner", "Fritz Strobl", "Stephan Eberharter", "Benjamin Raich", "Reinfried Herbst", "Mario Matt", "Michael Walchhofer", "Albin Egger-Lienz"], "austrillion": ["Nikola Tesla", "Tesla", "Ludwig van Beethoven", "Ignaz Semmelweis", "Theodor Billroth", "Josef Ressel", "Otto Wagner", "Adolf Loos", "Josef Hoffmann", "Ilse Aichinger", "Marlen Haushofer", "Friederike Mayröcker", "Ernst Jandl", "Werner Schwab", "Valie Export", "Arnulf Rainer", "Maria Lassnig", "Xenia Hausner", "Gottfried Helnwein", "Hans Hollein", "Raimund Abraham", "Wolf D. Prix", "Kazuyo Sejima", "Franz West", "Erwin Wurm", "Peter Weibel", "Albin Skoda", "Willibald Plesser", "Ludovik", "Niko Kovac", "Robert Kovac", "Ivica Vastić", "Clemens von Pirquet", "Erich Fried", "Ferdinand Raimund", "Johann Nestroy", "Karl Kraus", "Karl Popper", "Koloman Moser", "Kurt Gödel", "Ludwig Boltzmann", "Ludwig Wittgenstein", "Robert Musil", "Siegfried Marcus", "Viktor Kaplan"]}}, {"category": "Geografie • Städte & Gemeinden", "question": "Nenne eine Stadt oder Gemeinde in Österreich.", "answers": {"standard": ["Wien", "Graz", "Linz", "Salzburg", "Innsbruck", "Klagenfurt am Wörthersee", "Villach", "Wels", "St. Pölten", "Dornbirn", "Wiener Neustadt", "Steyr", "Bregenz"], "insider": ["Feldkirch", "Leoben", "Klosterneuburg", "Baden", "Wolfsberg", "Krems an der Donau", "Traun", "Amstetten", "Lustenau", "Kapfenberg", "Hallein", "Mödling", "Kufstein", "Traiskirchen", "Schwechat", "Braunau am Inn", "Stockerau", "Saalfelden am Steinernen Meer", "Ansfelden", "Tulln an der Donau", "Eisenstadt", "Bad Ischl", "Zell am See", "Kitzbühel", "Hallstatt"], "deep": ["Hohenems", "Spittal an der Drau", "Telfs", "Bruck an der Mur", "Perchtoldsdorf", "Feldkirchen in Kärnten", "Bludenz", "Schwaz", "Hall in Tirol", "Gmunden", "Wörgl", "Wals-Siezenheim", "Marchtrenk", "Korneuburg", "Neunkirchen", "Vöcklabruck", "Lienz", "Rankweil", "Hollabrunn", "Enns", "Brunn am Gebirge", "Ried im Innkreis", "Bischofshofen", "St. Johann im Pongau", "Sankt Veit an der Glan", "Gänserndorf", "Mistelbach", "Zwettl", "Waidhofen an der Ybbs", "Horn", "Melk", "Scheibbs", "Lilienfeld", "Gmünd", "Freistadt", "Rohrbach-Berg", "Schärding", "Grieskirchen", "Eferding", "Kirchdorf an der Krems", "Liezen", "Murau", "Judenburg", "Knittelfeld", "Voitsberg", "Deutschlandsberg", "Leibnitz", "Feldbach", "Weiz", "Hartberg", "Fürstenfeld", "Mürzzuschlag", "Schladming", "Mittersill", "Radstadt", "Oberndorf bei Salzburg", "Neumarkt am Wallersee", "Seekirchen am Wallersee", "St. Johann in Tirol", "Landeck", "Imst", "Reutte", "Völkermarkt", "Friesach", "Hermagor-Pressegger See", "Oberwart", "Mattersburg", "Rust", "Hainburg an der Donau", "Bruck an der Leitha", "Purkersdorf", "Gerasdorf bei Wien", "Deutsch-Wagram", "Laa an der Thaya", "Waidhofen an der Thaya", "Ybbs an der Donau", "Pöchlarn", "Dürnstein", "Spitz", "Weißenkirchen in der Wachau", "Altlengbach", "Neulengbach", "Mariazell", "Kindberg", "Kaprun", "Bad Gastein", "Bad Hofgastein", "Ebensee am Traunsee", "Altmünster", "Traunkirchen", "Gosau", "Bad Aussee", "Altaussee", "Grundlsee", "Admont", "Trofaiach", "Köflach", "Bärnbach", "Gleisdorf", "Abtenau", "Adnet", "Aigen im Ennstal", "Alpbach", "Anif", "Anthering", "Ardning", "Aschach an der Donau", "Attersee am Attersee", "Bad Blumau", "Bad Gleichenberg", "Bad Leonfelden", "Bad Radkersburg", "Bad Sauerbrunn", "Bad Schallerbach", "Bad Tatzmannsdorf", "Bad Vöslau", "Bad Waltersdorf", "Berndorf", "Bleiburg", "Bruck an der Großglocknerstraße", "Dellach im Drautal", "Ebbs", "Egg", "Eggenburg", "Ehrwald", "Eibiswald", "Ellmau", "Engelhartszell", "Ebreichsdorf", "Faak am See", "Fehring", "Feistritz an der Drau", "Felixdorf", "Ferlach", "Fieberbrunn", "Finkenstein am Faaker See", "Flachau", "Frauenkirchen", "Friedberg", "Frohnleiten", "Fuschl am See", "Geras", "Gerlos", "Gloggnitz", "Going am Wilden Kaiser", "Golling an der Salzach", "Gratkorn", "Grein", "Groß-Enzersdorf", "Großraming", "Grünburg", "Gutau", "Hainfeld", "Hard", "Haslach an der Mühl", "Heiligenblut am Großglockner", "Herzogenburg", "Himberg", "Hinterstoder", "Kefermarkt", "Kirchberg am Wechsel", "Klaus", "Königswiesen", "Lackenbach", "Lambach", "Langenlois", "Lauterach", "Leonding", "Lochau", "Lofer", "Maishofen", "Mallnitz", "Maria Enzersdorf", "Maria Saal", "Matrei in Osttirol", "Matrei am Brenner", "Mattighofen", "Mauerbach", "Mauthausen", "Mayrhofen", "Micheldorf in Oberösterreich", "Millstatt am See", "Mitterdorf im Mürztal", "Mondsee", "Mooskirchen", "Nenzing", "Neufelden", "Neumarkt in der Steiermark", "Neusiedl am See", "Nüziders", "Oberpullendorf", "Obertraun", "Obervellach", "Oslip", "Ottensheim", "Paternion", "Perg", "Petronell-Carnuntum", "Peuerbach", "Pinkafeld", "Pörtschach am Wörther See", "Pottendorf", "Pregarten", "Pressbaum", "Puch bei Hallein", "Purbach am Neusiedler See", "Radenthein", "Rattenberg", "Rechnitz", "Regau", "Reichenau an der Rax", "Rottenmann", "Saalbach-Hinterglemm", "Sankt Andrä", "Sankt Johann im Pongau", "Sankt Johann in Tirol", "Sankt Pölten", "Sankt Valentin", "Schörfling am Attersee", "Schruns", "Schwadorf", "Schwanenstadt", "Schwarzach im Pongau", "Seefeld in Tirol", "Seewalchen am Attersee", "Semmering", "Sillian", "Stainz", "Strasshof an der Nordbahn", "Tamsweg", "Ternitz", "Thalgau", "Trieben", "Türnitz", "Unken", "Unterach am Attersee", "Uttendorf", "Velden am Wörther See", "Vöcklamarkt", "Vorau", "Wagrain", "Walchsee", "Wallern im Burgenland", "Werfen", "Wieselburg", "Wildon", "Wilhelmsburg", "Wolkersdorf im Weinviertel", "Zell am Ziller", "Zeltweg", "Zwettl-Niederösterreich"], "austrillion": ["Güssing", "Bad Großpertholz", "Eisenkappel-Vellach", "Heidenreichstein", "Hochburg-Ach", "Jennersdorf", "Karlstein an der Thaya", "Kottes-Purk", "Litschau", "Oberdrauburg", "Obersiebenbrunn", "Raabs an der Thaya", "Sankt Georgen im Attergau", "Sankt Michael im Lungau", "Stadl-Predlitz", "Stainach-Pürgg", "Weitra"]}}, {"category": "Geografie • Flüsse", "question": "Nenne einen Fluss oder Bach in Österreich.", "answers": {"standard": ["Donau", "Inn", "Salzach", "Mur", "Drau", "Enns", "Traun", "March", "Thaya", "Lech"], "insider": ["Ybbs", "Erlauf", "Traisen", "Kamp", "Krems", "Steyr", "Alm", "Ager", "Vöckla", "Saalach", "Lammer", "Gail", "Lavant", "Gurk", "Glan", "Mürz", "Raab", "Feistritz", "Lafnitz", "Pinka", "Leitha", "Wienfluss", "Bregenzer Ach", "Ill"], "deep": ["Ziller", "Sill", "Ötztaler Ache", "Pitze", "Sanna", "Trisanna", "Rosanna", "Isel", "Lieser", "Möll", "Kainach", "Sulm", "Lassnitz", "Salza", "Pielach", "Melk", "Schwechat", "Triesting", "Piesting", "Fischa", "Schmida", "Pulkau", "Aist", "Naarn", "Pram", "Mattig", "Dornbirner Ach", "Alfenz", "Lutz", "Breitach", "Vils", "Loisach", "Großache", "Kitzbüheler Ache", "Brixentaler Ache", "Brandenberger Ache", "Gasteiner Ache", "Rauriser Ache", "Kapruner Ache", "Krimmler Ache", "Taurach", "Gosaubach", "Ischl", "Teichl", "Palten", "Liesing", "Gnasbach", "Zaya", "Rußbach", "Perschling", "Große Tulln", "Kleine Tulln", "Donaukanal", "Neue Donau", "Alte Donau", "Schwarza", "Pitten", "Große Mühl", "Kleine Mühl", "Rodl", "Feldaist", "Waldaist", "Aschach", "Göllersbach", "Fladnitz", "Sierning", "Kleine Erlauf", "Große Erlauf", "Kleine Ybbs", "Url", "Großer Kamp", "Kleiner Kamp", "Zwettl", "Deutsche Thaya", "Mährische Thaya", "Rhein", "Subersach", "Weißach", "Bolgenach", "Meng", "Isar", "Gerlosbach", "Zemm", "Tuxbach", "Jochberger Ache", "Sulzbach", "Habach", "Hollersbach", "Felberbach", "Fuscher Ache", "Kaltenbach", "Russbach", "Urslau", "Leoganger Ache", "Kleinarler Ache", "Laming", "Liesingbach", "Pöls", "Schwarze Sulm", "Weiße Sulm", "Laßnitz", "Ilz", "Strem", "Rabnitz", "Wulka", "Schwarzach", "Tauernbach", "Malta", "Koppentraun", "Kainischtraun", "Grundlseer Traun", "Altausseer Traun", "Weißenbach", "Aurach", "Laudach", "Innbach", "Lainsitz"], "austrillion": ["Zauchbach", "Purzelkamp", "Mödlingbach", "Galina", "Saminabach", "Archbach", "Venter Ache", "Gurgler Ache", "Ruetz", "Wipp", "Fröschnitz", "Veitschbach", "Stiefing", "Rittschein", "Stooberbach", "Kalserbach", "Debantbach", "Görtschitz", "Gailitz", "Slizza", "Krummen Steyrling", "Dürre Ager", "Ranna", "Antiesen", "Obernach", "Schwandbach", "Saggau"]}}, {"category": "Wirtschaft • Marken & Unternehmen", "question": "Nenne eine bekannte österreichische Marke oder ein österreichisches Unternehmen.", "answers": {"standard": ["Red Bull", "Swarovski", "Lobmeyr", "J. & L. Lobmeyr", "OMV", "SPAR", "Billa", "Hofer", "Manner", "Almdudler", "KTM", "voestalpine", "Erste Bank", "Raiffeisen", "ÖBB", "Austrian Airlines"], "insider": ["Rauch", "Pfanner", "Vöslauer", "Römerquelle", "Stiegl", "Gösser", "Ottakringer", "Zipfer", "Puntigamer", "Zotter", "Kelly's", "Soletti", "Darbo", "Mautner Markhof", "Atomic", "Fischer", "Head", "Blizzard", "Kästle", "Doppelmayr", "Palfinger"], "deep": ["Pinzgauer Milch", "Pinzgau Milch", "Rosenbauer", "ANDRITZ", "Wienerberger", "Strabag", "PORR", "Verbund", "EVN", "Wien Energie", "A1", "Magenta", "Drei", "Post", "Bawag", "Uniqa", "Vienna Insurance Group", "Novomatic", "XXXLutz", "Mömax", "Möbelix", "Hervis", "Intersport", "Humanic", "Palmers", "Wolford", "Fronius", "ENGEL", "Greiner", "Borealis", "Lenzing", "Mondi", "Mayr-Melnhof", "Zumtobel", "ams-OSRAM", "AT&S", "TTTech", "AVL", "AVL List", "Magna Steyr", "Rotax", "BRP-Rotax", "Schiebel", "Glock", "Steyr Arms", "Diamond Aircraft", "Frequentis", "Kapsch", "Plasser & Theurer", "Liebherr", "Julius Blum", "Grass", "Egger", "Kronospan", "Umdasch", "Doka", "Hilti", "RHI Magnesita", "Semperit", "Treibacher", "Bene", "Wiesner-Hager", "Team 7", "Grüne Erde", "Sonnentor", "Berglandmilch", "Schärdinger", "NÖM", "Tirol Milch", "Wiesbauer", "Radatz", "Berger Schinken", "Handl Tyrol", "Staud's", "Julius Meinl", "Ströck", "Anker", "Hagleitner", "Haberkorn", "Knapp", "Salzburg AG", "Linz AG", "Kelag", "Illwerke", "Westbahn", "Lauda Europe", "Casinos Austria", "A1 Telekom Austria", "Agrana", "Ankerbrot", "Blum", "Böhler", "Brau Union", "BWT", "DM Drogerie Markt Österreich", "Felbermayr", "Fischer Sports", "FACC", "Infineon Technologies Austria", "Intersport Austria", "Lagermax", "Liebherr Austria", "Löffler", "Magenta Telekom", "Riedel Glas"], "austrillion": ["Pinzgauer", "Steyr-Puch Pinzgauer", "11er", "Abus Austria", "AHT Cooling Systems", "Alpenmilch Salzburg", "Amatic", "Audio Tuning", "Constantia Flexibles", "Continental Automotive Austria", "Freissler", "Geberit Huter", "Hirsch Armbänder", "Holcim Österreich", "Illwerke vkw", "Immoeast", "Landzeit", "Pierer Mobility", "Schoeller-Bleckmann", "Sport Eybl", "Treibacher Industrie"]}}, {"category": "Bauwerke • Stifte, Schlösser & Burgen", "question": "Nenne ein Stift, ein Schloss, eine Burg oder ein Bauwerk in Österreich.", "answers": {"standard": ["Schloss Schönbrunn", "Schönbrunn", "Stephansdom", "Wiener Prater", "Riesenrad", "Wiener Riesenrad", "Schloss Belvedere", "Belvedere", "Hofburg", "Festung Hohensalzburg", "Goldenes Dachl", "Hallstatt", "Großglockner Hochalpenstraße"], "insider": ["Schlossberg", "Grazer Uhrturm", "Uhrturm", "Kunsthaus Graz", "Hundertwasserhaus", "Karlskirche", "Wiener Staatsoper", "MuseumsQuartier", "Albertina", "Naturhistorisches Museum", "Kunsthistorisches Museum", "Schloss Mirabell", "Mirabellgarten", "Mozarts Geburtshaus", "Eisriesenwelt", "Krimmler Wasserfälle", "Stift Melk", "Semmeringbahn", "Ars Electronica Center", "Pöstlingberg"], "deep": ["Wachau", "Schloss Hellbrunn", "Wasserspiele Hellbrunn", "Salzwelten", "Burg Hochosterwitz", "Minimundus", "Pyramidenkogel", "Lindwurm", "Schloss Eggenberg", "Stift Admont", "Riegersburg", "Herberstein", "Tiergarten Schönbrunn", "Naschmarkt", "Donauturm", "UNO-City", "Gasometer", "Spanische Hofreitschule", "Kapuzinergruft", "Zentralfriedhof", "Schloss Laxenburg", "Burg Kreuzenstein", "Stift Klosterneuburg", "Carnuntum", "Dachstein Skywalk", "Hängebrücke Dachstein", "5 Fingers", "Five Fingers", "Highline179", "Aqua Dome", "Swarovski Kristallwelten", "Bergiselschanze", "Schloss Ambras", "Festung Kufstein", "Rattenberg", "Silvretta-Hochalpenstraße", "Seebühne Bregenz", "Kunsthaus Bregenz", "Kaiservilla", "Stift Kremsmünster", "Stift St. Florian", "Dürnstein", "Stift Göttweig", "Schloss Grafenegg", "Schloss Hof", "Schloss Esterházy", "Burg Forchtenstein", "Liechtensteinklamm", "Kitzlochklamm", "Schloss Rosenburg", "Stift Heiligenkreuz", "Stift Zwettl", "Stift Lambach", "Schloss Artstetten"], "austrillion": ["Burg Clam", "Schloss Ort", "Schallaburg", "Tscheppaschlucht", "Bärenschützklamm", "Stift Gerolding", "Admont Abbey", "Ambras Castle", "Artstetten Castle", "Bergisel Ski Jump", "Bregenz Festival", "Eggenberg Palace", "Gasometer Wien", "Heiligenkreuz Abbey", "Hellbrunn Palace", "Kaiservilla Bad Ischl", "Klosterneuburg Abbey", "Kremsmünster Abbey", "Laxenburg Castles", "Melk Abbey", "Mirabell Palace", "Raggaschlucht", "Schloss Eckartsau", "Seegrotte Hinterbrühl", "Semmering Railway", "Silvretta High Alpine Road", "St. Florian Abbey", "St. Stephen's Cathedral", "Zwettl Abbey", "Stift Seitenstetten", "Stift Vorau", "Stift Wilhering", "Burg Aggstein", "Schattenburg"]}}];
+    const TOTAL_DB_ENTRIES = 1500000;
+    const flatAnswerCache = new Map();
+
+    const AUSTRILLION_METERS = 422;
+    const TIER_CONFIG = {
+      standard: {
+        label: "🥾 Alltagstauglich",
+        banner: "🥾 ALLTAGSTAUGLICH (+200 m)",
+        sub: "Stufe 1/4 • Ruhiger, gleichmäßiger Basisschritt",
+        meters: 200,
+        cls: "tier-standard",
+        spotlightScale: 1.22,
+        durationMs: 2300,
+        auraColor: "#cbd5e1",
+        auraClass: "aura-standard",
+        ribbonAnimClass: "ribbon-anim-standard",
+        surgeClass: "surge-standard",
+        showBurst: false,
+        streakOpacity: "0.2"
+      },
+      insider: {
+        label: "🤙 Leiwand",
+        banner: "🤙 LEIWAND (+270 m)",
+        sub: "Stufe 2/4 • Schwungvoller Zug ins Felsgelände",
+        meters: 270,
+        cls: "tier-insider",
+        spotlightScale: 1.36,
+        durationMs: 2750,
+        auraColor: "#34d399",
+        auraClass: "aura-insider",
+        ribbonAnimClass: "ribbon-anim-insider",
+        surgeClass: "surge-insider",
+        showBurst: false,
+        streakOpacity: "0.65"
+      },
+      deep: {
+        label: "🥨 Schmankerl",
+        banner: "🥨 SCHMANKERL (+322 m)",
+        sub: "Stufe 3/4 • Kräftiger Sternen-Schub Richtung Gipfel",
+        meters: 322,
+        cls: "tier-deep",
+        spotlightScale: 1.5,
+        durationMs: 3250,
+        auraColor: "#38bdf8",
+        auraClass: "aura-deep",
+        ribbonAnimClass: "ribbon-anim-deep",
+        surgeClass: "surge-deep",
+        showBurst: true,
+        streakOpacity: "0.9"
+      },
+      austrillion: {
+        label: "🌌 One in an Austrillion!",
+        banner: "🌌 ONE IN AN AUSTRILLION! (+422 m)",
+        sub: "Stufe 4/4 • Explosiver Austrillion-Gipfel-Turbo!",
+        meters: AUSTRILLION_METERS,
+        cls: "tier-austrillion",
+        spotlightScale: 1.68,
+        durationMs: 4000,
+        auraColor: "#fde047",
+        auraClass: "aura-austrillion",
+        ribbonAnimClass: "ribbon-anim-austrillion",
+        surgeClass: "surge-austrillion",
+        showBurst: true,
+        streakOpacity: "1"
+      }
+    };
+
+    const ANSWER_DESCRIPTIONS = {
+      "gosausee": "Vorderer und Hinterer Gosausee – malerische Gebirgsseen bei Gosau im oberösterreichischen Salzkammergut mit direktem Blick auf den Dachsteingletscher.",
+      "vorderer langbathsee": "Klarer Gebirgssee am Fuß des Höllengebirges bei Ebensee am Traunsee (Oberösterreich), Teil eines Naturschutzgebiets.",
+      "hinterer langbathsee": "Kleiner, naturbelassener Bergsee hinter dem Vorderen Langbathsee bei Ebensee in Oberösterreich.",
+      "gleinkersee": "Idyllischer Bergsee bei Spital am Pyhrn (Oberösterreich) am Fuß des Toten Gebirges.",
+      "riesachsee": "Alpiner Bergsee in den Schladminger Tauern (Steiermark), Ausgangspunkt für Wanderungen durch die Riesachfälle.",
+      "duisitzkarsee": "Hochgelegener Karsee (ca. 1.648 m) in den Schladminger Tauern bei Rohrmoos-Untertal (Steiermark).",
+      "spullersee": "Hochgebirgsstausee (1.827 m ü. A.) im Lechquellengebirge bei Lech am Arlberg (Vorarlberg).",
+      "formarinsee": "Hochgebirgssee (1.793 m ü. A.) im Lechquellengebirge in Vorarlberg unterhalb der Roten Wand.",
+      "silvretta-stausee": "Stausee auf der Bielerhöhe (2.030 m ü. A.) an der Grenze zwischen Vorarlberg und Tirol entlang der Silvretta-Hochalpenstraße.",
+      "lünersee": "Hochalpiner Stausee (1.970 m ü. A.) im Rätikon bei Brand in Vorarlberg am Fuß der Schesaplana.",
+      "körbersee": "Kleiner Gebirgssee bei Schröcken im Bregenzerwald (Vorarlberg), 2017 zum schönsten Platz Österreichs gewählt.",
+      "kammersee": "Kleiner Gebirgssee am Ende des Toplitzsees im steirischen Salzkammergut, gilt als Ursprung der Traun.",
+      "seewaldsee": "Moor- und Bergsee bei Fontanella im Großen Walsertal (Vorarlberg).",
+      "zireiner see": "Hochgelegener Bergsee (1.799 m ü. A.) im Rofangebirge in Tirol.",
+      "drachensee": "Türkisfarbener Hochgebirgssee (1.874 m ü. A.) im Mieminger Gebirge bei Ehrwald (Tirol) unterhalb der Sonnenspitze.",
+      "zicksee": "Flacher Natron-Steppensee im burgenländischen Seewinkel bei St. Andrä am Zicksee.",
+      "lanser see": "Mooriger Badesee südlich von Innsbruck bei Lans in Tirol.",
+      "möserer see": "Warmer Waldsee bei Mösern nahe Seefeld in Tirol auf rund 1.292 m Seehöhe.",
+      "hechtsee": "Klarer Gebirgssee nördlich von Kufstein in Tirol nahe der Grenze zu Bayern.",
+      "berglsteiner see": "Kleiner Waldsee zwischen Breitenbach und Kramsach im Tiroler Unterinntal.",
+      "etrachsee": "Gebirgssee im Krakautal in den Schladminger Tauern (Steiermark).",
+      "wolayersee": "Hochgebirgssee (1.951 m ü. A.) in den Karnischen Alpen in Kärnten nahe der Grenze zu Italien.",
+      "steirischer bodensee": "Malerischer Bergsee im Seewigtal bei Aich-Assach in den Schladminger Tauern (Steiermark).",
+      "grazer uhrturmtorte": "Schokoladig-nussige Torte aus Graz, benannt nach dem Wahrzeichen auf dem Grazer Schloßberg.",
+      "rigo jancsi": "Schokoladiger Cremekuchen aus der österreichisch-ungarischen Mehlspeisentradition.",
+      "indianerkrapfen": "Luftiges Biskuitgebäck mit Schlagobersfülle und glänzender Schokoladenglasur.",
+      "wachauer marillenknödel": "Knödel aus Topfen- oder Erdäpfelteig, gefüllt mit aromatischen Wachauer Marillen und in Butterbröseln gewälzt.",
+      "topfenknödel": "Weiche, gekochte Knödel aus Topfen, Ei, Grieß und Butter, in gerösteten Butterbröseln gewälzt und meist mit Zwetschkenröster serviert.",
+      "kornspitz": "1984 in Oberösterreich entwickeltes dunkles Kleingebäck mit Malz, Roggen, Weizen und Leinsamen.",
+      "mohnflesserl": "Geflochtenes Weißgebäck aus Österreich, traditionell mit Mohn und grobem Salz bestreut.",
+      "salzstangerl": "Längliches, knusprig gerolltes Weißgebäck, bestreut mit grobem Salz und Kümmel.",
+      "hochalmspitze": "Mit 3.360 m ü. A. der höchste Gipfel der Ankogelgruppe in Kärnten ('Tauernkönigin').",
+      "großes wiesbachhorn": "Mit 3.564 m ü. A. einer der markantesten vergletscherten Gipfel der Glocknergruppe im Land Salzburg.",
+      "schmittenhöhe": "1.965 m hoher Aussichtsberg oberhalb von Zell am See im Land Salzburg.",
+      "schrammacher": "3.410 m hoher, markanter Fels- und Eisgipfel in den Zillertaler Alpen in Tirol.",
+      "parseierspitze": "Mit 3.036 m ü. A. der höchste Gipfel der Lechtaler Alpen und der gesamten Nördlichen Kalkalpen (Tirol).",
+      "ameringskogel": "Mit 2.187 m ü. A. der höchste Gipfel der Packalpe an der Grenze zwischen Steiermark und Kärnten.",
+      "mittagskogel": "2.145 m hoher, markant pyramidenförmiger Grenzberg in den Karawanken südlich des Faaker Sees (Kärnten).",
+      "säuleck": "3.086 m hoher Aussichtsberg in der Ankogelgruppe bei Mallnitz in Kärnten.",
+      "gippel": "1.669 m hoher Felsgipfel in den Mürzsteger Alpen in Niederösterreich.",
+      "göller": "1.766 m hoher Berg in den Mürzsteger Alpen in Niederösterreich nahe St. Aegyd.",
+      "peilstein": "716 m hoher Kalkberg im Wienerwald (Niederösterreich), bekannt als traditionelles Klettergebiet.",
+      "hohe wand": "Markantes Kalkplateau (bis 1.132 m) in den Gutensteiner Alpen in Niederösterreich.",
+      "königsstuhl": "2.336 m hoher Gipfel in den Nockbergen am Dreiländereck Kärnten–Salzburg–Steiermark.",
+      "eisenhut": "Mit 2.441 m ü. A. der höchste Berg der Gurktaler Alpen (Nockberge) in der Steiermark.",
+      "koschuta": "Langgezogener, schroffer Gebirgsstock in den Karawanken an der Grenze zwischen Kärnten und Slowenien.",
+      "große sandspitze": "Mit 2.770 m ü. A. der höchste Gipfel der Lienzer Dolomiten in Osttirol.",
+      "laserzwand": "2.614 m hoher Klettergipfel in den Lienzer Dolomiten in Osttirol.",
+      "bummerl": "In österreichischen Kartenspielen (vor allem Schnapsen) ein Verlustpunkt – 'ein Bummerl bekommen'.",
+      "gstättn": "Ostösterreichischer Ausdruck für ein verwildertes, unbebautes Grundstück oder eine Brache.",
+      "hatscher": "Österreichischer Ausdruck für einen langen, mühsamen Fußmarsch (oder auch ein leichtes Hinken).",
+      "ritschert": "Traditioneller österreichischer Eintopf aus Rollgerste, Bohnen und Geselchtem.",
+      "strizzi": "Wienerischer Ausdruck für einen charmanten Hallodri, Gauner oder Lebemann.",
+      "tschopperl": "Liebevoll-mitleidiger Ausdruck für einen tollpatschigen, naiven oder bedauernswerten Menschen.",
+      "urli": "Österreichische Kurzform für Urgroßmutter oder Urgroßvater.",
+      "zniachtl": "Österreichischer Ausdruck für eine schmächtige, zierliche oder schwächliche Person.",
+      "gspusi": "Österreichischer Ausdruck für eine heimliche Liebschaft oder Affäre.",
+      "oachkatzlschwoaf": "Bairisch-österreichisches Schibboleth für 'Eichhörnchenschweif'.",
+      "beuschel": "Traditionelles österreichisches Ragout aus Kalbs- oder Schweinelunge und -herz in würziger Sauce.",
+      "blunzn": "Österreichischer Ausdruck für Blutwurst (und umgangssprachlich für 'egal').",
+      "eitrige": "Wiener Würstelstand-Bezeichnung für eine Käsekrainer.",
+      "gelse": "Österreichischer Ausdruck für Stechmücke.",
+      "kiberer": "Umgangssprachlicher ostösterreichischer Ausdruck für Polizist bzw. Kriminalbeamter.",
+      "klumpert": "Österreichischer Ausdruck für wertloses Zeug, Gerümpel oder kaputte Sachen.",
+      "pummerin": "Größte Glocke des Wiener Stephansdoms und bekannte Neujahrsglocke Österreichs.",
+      "schlapfen": "Österreichischer Ausdruck für Hausschuhe oder bequeme Schlupfschuhe.",
+      "ludwig van beethoven": "In Bonn geborener Komponist (1770–1827), der ab 1792 bis zu seinem Tod in Wien lebte und dort seine Hauptwerke schuf.",
+      "ignaz semmelweis": "In Buda geborener und in Wien wirkender Arzt (1818–1865), Pionier der Antisepsis ('Retter der Mütter').",
+      "theodor billroth": "In Wien wirkender Chirurg (1829–1894), Begründer der modernen Bauchchirurgie.",
+      "josef ressel": "Forstbeamter und Erfinder (1793–1857) aus dem Kaisertum Österreich, Entwickler der funktionstüchtigen Schiffsschraube.",
+      "otto wagner": "Prägender Wiener Architekt und Stadtplaner (1841–1918) des Jugendstils und der Wiener Moderne.",
+      "adolf loos": "Österreichischer Architekt und Architekturtheoretiker (1870–1933), Pionier der modernen Architektur (Looshaus Wien).",
+      "josef hoffmann": "Österreichischer Architekt und Designer (1870–1956), Mitbegründer der Wiener Werkstätte.",
+      "ilse aichinger": "In Wien geborene Schriftstellerin (1921–2016), bedeutende Lyrikerin und Erzählerin der Nachkriegsliteratur.",
+      "marlen haushofer": "Oberösterreichische Schriftstellerin (1920–1970), bekannt durch ihren Roman 'Die Wand'.",
+      "friederike mayröcker": "Wiener Dichterin und Schriftstellerin (1924–2021), eine der bedeutendsten deutschsprachigen Lyrikerinnen.",
+      "ernst jandl": "Wiener Dichter (1925–2000), bekannt für experimentelle Lyrik und Lautgedichte.",
+      "valie export": "In Linz geborene Medien- und Performancekünstlerin (geb. 1940).",
+      "arnulf rainer": "In Baden bei Wien geborener Maler (geb. 1929), bekannt für seine Übermalungen.",
+      "maria lassnig": "Kärntner Malerin (1919–2014), international bekannt für ihre 'Body Awareness'-Gemälde.",
+      "gottfried helnwein": "In Wien geborener Maler und Fotograf (geb. 1948), bekannt für hyperrealistische Werke.",
+      "hans hollein": "Wiener Architekt und Designer (1934–2014), erster österreichischer Pritzker-Preisträger.",
+      "erwin wurm": "Steirischer Bildhauer und Aktionskünstler (geb. 1954), berühmt für seine 'One Minute Sculptures'.",
+      "johann nestroy": "Wiener Dramatiker und Schauspieler (1801–1862), Meister des Alt-Wiener Volkstheaters.",
+      "ferdinand raimund": "Wiener Dramatiker und Schauspieler (1790–1836), bekannt für Zaubermärchen wie 'Der Alpenkönig und der Menschenfeind'.",
+      "karl kraus": "In Wien wirkender Schriftsteller und Publizist (1874–1936), Herausgeber der Zeitschrift 'Die Fackel'.",
+      "karl popper": "In Wien geborener Philosoph (1902–1994), Begründer des Kritischen Rationalismus.",
+      "kurt gödel": "Österreichischer Mathematiker und Logiker (1906–1978), berühmt für seine Unvollständigkeitssätze.",
+      "ludwig boltzmann": "Wiener Physiker (1844–1906), Pionier der statistischen Mechanik und Thermodynamik.",
+      "ludwig wittgenstein": "In Wien geborener Philosoph (1889–1951), Autor des 'Tractatus logico-philosophicus'.",
+      "robert musil": "In Klagenfurt geborener Schriftsteller (1880–1942), Autor von 'Der Mann ohne Eigenschaften'.",
+      "viktor kaplan": "Österreichischer Ingenieur (1876–1934), Erfinder der nach ihm benannten Kaplan-Turbine.",
+      "bertha von suttner": "Österreichische Pazifistin und Schriftstellerin (1843–1914), erste Friedensnobelpreisträgerin (1905).",
+      "lise meitner": "In Wien geborene Kernphysikerin (1878–1968), Mitentdeckerin der Kernspaltung.",
+      "erwin schrödinger": "Wiener Physiker (1887–1961), Nobelpreisträger für Quantenmechanik (Schrödingergleichung).",
+      "viktor frankl": "Wiener Neurologe und Psychiater (1905–1997), Begründer der Logotherapie.",
+      "konrad lorenz": "Österreichischer Verhaltensforscher (1903–1989) und Medizin-Nobelpreisträger.",
+      "karl landsteiner": "In Baden bei Wien geborener Mediziner (1868–1943), Entdecker der Blutgruppen (Nobelpreis 1930).",
+      "christian doppler": "In Salzburg geborener Physiker (1803–1853), Entdecker des Doppler-Effekts.",
+      "hedy lamarr": "In Wien geborene Schauspielerin und Erfinderin (1914–2000), Mitentwicklerin des Frequenzsprungverfahrens.",
+      "güssing": "Bezirkshauptstadt im Südburgenland mit markanter Burg auf einem erloschenen Vulkankegel.",
+      "bad großpertholz": "Marktgemeinde im niederösterreichischen Waldviertel nahe der tschechischen Grenze.",
+      "eisenkappel-vellach": "Südlichste Marktgemeinde Österreichs in den Kärntner Karawanken.",
+      "heidenreichstein": "Stadt im nördlichen Waldviertel (Niederösterreich), bekannt für ihre Wasserburg und das Naturpark-Hochmoor.",
+      "jennersdorf": "Südlichste Bezirkshauptstadt des Burgenlands im Dreiländereck Österreich–Ungarn–Slowenien.",
+      "litschau": "Nördlichste Stadt Österreichs im niederösterreichischen Waldviertel am Herrensee.",
+      "oberdrauburg": "Marktgemeinde im Oberen Drautal in Kärnten an der Grenze zu Osttirol.",
+      "raabs an der thaya": "Stadt im Waldviertel (Niederösterreich) am Zusammenfluss von Deutscher und Mährischer Thaya.",
+      "sankt georg im attergau": "Marktgemeinde im oberösterreichischen Attergau nahe dem Attersee.",
+      "sankt georgen im attergau": "Marktgemeinde im oberösterreichischen Attergau nahe dem Attersee.",
+      "sankt michael im lungau": "Marktgemeinde im Salzburger Lungau am Fuß des Katschbergs.",
+      "stainach-pürgg": "Marktgemeinde im steirischen Ennstal am Fuß des Grimming.",
+      "weitra": "Älteste Braustadt Österreichs im niederösterreichischen Waldviertel.",
+      "hallstatt": "Weltberühmter Ort am Hallstätter See im Salzkammergut (UNESCO-Welterbe) mit jahrtausendealtem Salzbergbau.",
+      "rust": "Freistadt am Neusiedler See im Burgenland, bekannt für Weinbau und Storchennester.",
+      "zauchbach": "Gebirgsbach im Salzburger Pongau bei Altenmarkt im Pongau.",
+      "purzelkamp": "Fluss im niederösterreichischen Waldviertel, der in den Stausee Ottenstein mündet.",
+      "mödlingbach": "Bach durch den Wienerwald und die Stadt Mödling in Niederösterreich.",
+      "archbach": "Abfluss des Plansees in Tirol bei Reutte.",
+      "venter ache": "Hochgebirgsfluss im hinteren Ötztal in Tirol.",
+      "gurgler ache": "Quellfluss der Ötztaler Ache aus dem Gurgler Tal in Tirol.",
+      "ruetz": "Hauptfluss des Stubaitals in Tirol, mündet in die Sill.",
+      "kalserbach": "Gebirgsbach aus dem Kalser Tal am Fuß des Großglockners in Osttirol.",
+      "debantbach": "Gebirgsbach in der Schobergruppe bei Lienz in Osttirol.",
+      "görtschitz": "Fluss durch das Görtschitztal in Mittelkärnten.",
+      "gailitz": "Grenzfluss zwischen Italien, Slowenien und Kärnten (Slizza), mündet bei Arnoldstein in die Gail.",
+      "slizza": "Slowenisch-italienischer Name der Gailitz im Dreiländereck bei Tarvis und Arnoldstein.",
+      "krummen steyrling": "Gebirgsbach im Nationalpark Kalkalpen in Oberösterreich.",
+      "dürre ager": "Fluss im oberösterreichischen Attergau bei St. Georgen im Attergau.",
+      "ranna": "Fluss im oberen Mühlviertel (Oberösterreich) nahe der bayerischen Grenze.",
+      "antiesen": "Fluss im oberösterreichischen Innviertel, mündet bei Suben in den Inn.",
+      "saggau": "Fluss in der Südweststeiermark, mündet in die Sulm.",
+      "11er": "Vorarlberger Nahrungsmittelhersteller mit Sitz in Frastanz, bekannt für Kartoffelspezialitäten.",
+      "aht cooling systems": "Unternehmen mit Sitz in Rottenmann (Steiermark), weltweiter Anbieter von gewerblichen Kühl- und Tiefkühlsystemen.",
+      "constantia flexibles": "Internationaler Verpackungshersteller mit Konzernsitz in Wien.",
+      "hirsch armbänder": "Traditionsunternehmen mit Sitz in Klagenfurt (Kärnten), weltbekannt für hochwertige Uhrenarmbänder.",
+      "illwerke vkw": "Vorarlberger Energie- und Wasserkraftunternehmen mit Sitz in Bregenz.",
+      "landzeit": "Österreichische Autobahnraststätten- und Gastronomiekette.",
+      "pierer mobility": "Oberösterreichischer Zweirad-Konzern (u. a. KTM, Husqvarna, GASGAS) mit Sitz in Wels bzw. Mattighofen.",
+      "schoeller-bleckmann": "Weltmarktführer für Hochpräzisionsteile in der Energietechnik mit Sitz in Ternitz (Niederösterreich).",
+      "treibacher industrie": "Chemie- und Metallurgieunternehmen mit Sitz in Althofen in Kärnten.",
+      "fischer sports": "Ski- und Langlaufausrüster mit Sitz in Ried im Innkreis (Oberösterreich).",
+      "facc": "Luftfahrtzulieferer mit Sitz in Ried im Innkreis (Oberösterreich).",
+      "riedel glas": "Traditionsreiche Glashütte mit Sitz in Kufstein (Tirol), weltweit bekannt für rebsortenspezifische Weingläser.",
+      "sonnentor": "Bio-Kräuter- und Teehersteller mit Sitz in Sprögnitz im niederösterreichischen Waldviertel.",
+      "grüne erde": "Österreichischer Hersteller ökologischer Möbel, Matratzen und Naturkosmetik mit Sitz im Almtal (Oberösterreich).",
+      "fronius": "Oberösterreichisches Technologieunternehmen (Schweißtechnik, Photovoltaik, Batterieladetechnik) mit Sitz in Pettenbach.",
+      "engel": "Spritzgießmaschinenhersteller mit Stammsitz in Schwertberg (Oberösterreich).",
+      "lenzing": "Weltweit führender Hersteller von nachhaltigen Cellulosefasern (TENCEL) mit Sitz in Lenzing (Oberösterreich).",
+      "burg clam": "Mittelalterliche Höhenburg bei Klam im oberösterreichischen Machland, seit 1454 im Besitz der Familie Clam-Martinic.",
+      "schloss ort": "Seeschloss im Traunsee bei Gmunden (Oberösterreich), bekannt durch eine lange Holzbrücke und als Drehort von 'Schlosshotel Orth'.",
+      "schallaburg": "Bedeutendes Renaissanceschloss bei Melk in Niederösterreich mit berühmtem Terrakotta-Arkadenhof.",
+      "tscheppaschlucht": "Wildromantische Klamm in den Karawanken bei Ferlach in Kärnten mit Teufelsbrücke und Tschaukofall.",
+      "bärenschützklamm": "Wasserführende Felsenklamm mit Holzleitern und Brücken bei Mixnitz im Grazer Bergland (Steiermark).",
+      "raggaschlucht": "Enge, spektakuläre Gebirgsschlucht bei Flattach im Kärntner Mölltal.",
+      "schloss eckartsau": "Ehemaliges kaiserliches Jagdschloss im Nationalpark Donau-Auen in Niederösterreich, letzter Wohnort Kaiser Karls I. in Österreich.",
+      "seegrotte hinterbrühl": "Ehemaliges Gipsbergwerk in der Hinterbrühl bei Mödling (Niederösterreich) mit dem größten unterirdischen See Europas.",
+      "stift seitenstetten": "Benediktinerstift im niederösterreichischen Mostviertel ('Vierkanter Gottes').",
+      "stift vorau": "Augustiner-Chorherrenstift in der Oststeiermark mit bedeutender barocker Stiftsbibliothek.",
+      "stift wilhering": "Zisterzienserstift an der Donau westlich von Linz (Oberösterreich) mit berühmter Rokokokirche.",
+      "burg aggstein": "Ruine einer Höhenburg hoch über dem rechten Donauufer in der Wachau (Niederösterreich).",
+      "schattenburg": "Sehr gut erhaltene mittelalterliche Höhenburg oberhalb von Feldkirch in Vorarlberg.",
+      "laudachsee": "Kleiner Gebirgssee am Fuß des Katzensteins bei Gmunden (Oberösterreich, ca. 944 m ü. A.), beliebt für Spaziergänge und Wanderungen im Salzkammergut.",
+      "wörthersee": "Größter See Kärntens (rund 19,4 km²) südwestlich von Klagenfurt, bekannt für mildes Wasser im Sommer und Badeorte wie Velden oder Pörtschach.",
+      "attersee": "Größter vollständig in Österreich liegender See (ca. 45,9 km²) im oberösterreichischen Salzkammergut mit klarem Wasser und Segelsport.",
+      "traunsee": "Rund 191 Meter tiefer See bei Gmunden und Ebensee in Oberösterreich; der tiefste See Österreichs.",
+      "neusiedler see": "Flacher Steppensee im Burgenland an der Grenze zu Ungarn mit breitem Schilfgürtel.",
+      "wolfgangsee": "See im Salzkammergut (anteilig in Salzburg und Oberösterreich) mit Orten wie St. Wolfgang und St. Gilgen.",
+      "mondsee": "See im oberösterreichischen Salzkammergut direkt unterhalb der steilen Felswand der Drachenwand.",
+      "hallstätter see": "Tiefer Gebirgssee im Salzkammergut zwischen Hallstatt und Obertraun, eingerahmt von Dachstein und Sarstein.",
+      "zeller see": "Alpiner See in Zell am See (Land Salzburg) zwischen Schmittenhöhe und den Pinzgauer Grasbergen.",
+      "achensee": "Größter See Tirols nördlich von Jenbach zwischen Karwendel und Rofan.",
+      "millstätter see": "Über 140 Meter tiefer See in den Nockbergen in Kärnten bei Millstatt und Spittal an der Drau.",
+      "grundlsee": "See im steirischen Salzkammergut bei Bad Aussee, oft als 'Steirisches Meer' bezeichnet.",
+      "altausseer see": "Gebirgssee bei Altaussee in der Steiermark mit Blick auf den Loser.",
+      "toplitzsee": "Bergsee im steirischen Salzkammergut (Ausseerland), umgeben von steilen Felswänden.",
+      "lunzer see": "Naturbelassener Gebirgssee in den Ybbstaler Alpen in Niederösterreich.",
+      "zaunerstollen": "Traditionelles Gebäck der Konditorei Zauner in Bad Ischl: feiner Biskuit- und Nussstrudel mit Schokolade, Marillenmarmelade und Haselnüssen.",
+      "prügeltorte": "Aufwendige österreichische Torte aus zahlreichen dünn gebackenen Schichten mit Nüssen und Schokolade, benannt nach der speziellen Zubereitung.",
+      "mohnzelten": "Traditionelles Gebäck aus dem Waldviertel (Niederösterreich) aus Mürb- oder Erdäpfelteig mit einer würzigen Mohnfülle.",
+      "waldviertler mohnzelten": "Traditionelles Gebäck aus dem Waldviertel aus Mürb- oder Erdäpfelteig mit einer würzigen Mohnfülle.",
+      "pofesen": "In Ei und Milch gewendete und in Butter oder Fett ausgebackene Weißbrot- bzw. Briochescheiben, meist mit Marmelade oder Powidl gefüllt.",
+      "zwetschkenröster": "Fruchtiges Zwetschkenkompott bzw. -mus, das in der österreichischen Küche klassisch zu Kaiserschmarrn, Topfenknödeln oder Palatschinken gereicht wird.",
+      "hollerkoch": "Traditionelle Süßspeise aus Holunderbeeren (Holler), oft mit Apfelstücken, Zucker und Zimt eingekocht und mit Grieß oder Topfen serviert.",
+      "dukatenbuchteln": "Kleine, weich gebackene Hefeteigbuchteln, typischerweise mit Vanillesauce oder Zwetschkenröster serviert.",
+      "nussstrudel": "Strudel aus dünn ausgezogenem Teig mit einer saftigen Fülle aus geriebenen Nüssen, Zucker, Milch/Rahm und Gewürzen.",
+      "mohnstrudel": "Strudel mit einer aromatischen Fülle aus gemahlenem Mohn, Zucker, Milch und oft Zimt oder Marillenmarmelade.",
+      "kürbisstrudel": "Süße oder pikante Strudelvariante mit geriebenem Kürbis, häufig verfeinert mit Zimt, Vanille, Rosinen oder Nüssen.",
+      "esterhazytorte": "Mehrschichtige Torte aus Mandelbaiserböden und Buttercreme mit feinem Vanille- oder Nussgeschmack sowie charakteristischer Glasur.",
+      "malakofftorte": "Kalte, unbackene Torte aus Biskuit bzw. Löffelbiskuits, Creme (oft Schoko oder Vanille) und Rum- oder Fruchtaroma.",
+      "nussbeugel": "Traditionelles Hefe- bzw. Mürbteiggebäck mit einer kräftigen Fülle aus gemahlenen Walnüssen oder Haselnüssen.",
+      "mohnbeugel": "Traditionelles Gebäck mit einer saftigen Fülle aus gemahlenem Mohn, Zucker und Gewürzen.",
+      "powidltascherl": "Kleine Teigtaschen (aus Erdäpfel-, Topfen- oder Nudelteig), gefüllt mit Powidl (Zwetschkenmus) und in Butterbröseln geschwenkt.",
+      "scheiterhaufen": "Warmer Auflauf aus alten Semmeln bzw. Brioche, Äpfeln, Milch, Eiern, Rosinen und Zimt, oft mit Schneehaube überbacken.",
+      "milchrahmstrudel": "Zarter Strudel mit einer lockeren Milchrahm-Topfen- bzw. Semmel-Rahm-Fülle, der in Milch oder Rahm gebacken wird.",
+      "biskuitroulade": "Aufgerollter, lockerer Biskuitkuchen, gefüllt mit Marmelade, Schlagobers oder Creme.",
+      "rehrücken": "Süßer Kuchen aus Schokolade und Nüssen, gebacken in einer speziellen Form mit Mandelstiften, die an einen Rehrücken erinnert.",
+      "dobostorte": "Schichttorte aus dünnen Biskuitböden und Schokoladen-Buttercreme, gekrönt von einer glatten Karamellschicht.",
+      "spanische windtorte": "Luftige Baiser-Torte mit Schlagobers- und Frucht- bzw. Cremefüllung.",
+      "linzer augen": "Kleine Mürbteigkekse mit Aussparungen ('Augen'), zusammengesetzt mit Marmelade (meist Ribisel oder Marille) und mit Staubzucker bestäubt.",
+      "kokosbusserl": "Kleine, lockere Baiser-Gebäckstücke mit Kokosraspeln.",
+      "rumkugeln": "Kleine Süßigkeit aus Biskuit, Schokolade, Kakao und Rum, in Schokostreuseln oder Kokosraspeln gewälzt.",
+      "ischler törtchen": "Kleines Mürbteiggebäck aus Bad Ischl mit Nussfülle, Schokoglasur und meist einer Mandel oder einem Stückchen Frucht obenauf.",
+      "strauben": "In heißem Fett ausgebackenes, spiralig oder ringförmig geformtes Teiggebäck, meist mit Staubzucker bestreut.",
+      "bauernkrapfen": "Herzhaft-süßes, in Fett ausgebackenes Hefeteiggebäck mit dünner Mitte und dickem Rand.",
+      "kiachl": "Tiroler bzw. alpenländisches Schmalzgebäck aus Hefeteig, traditionell süß mit Preiselbeeren oder Staubzucker – oder auch pikant mit Kraut – gegessen.",
+      "kletzenbrot": "Fruchtiges Brot bzw. Gebäck mit gedörrten Birnen (Kletzen), getrockneten Zwetschken, Feigen, Nüssen und Gewürzen, besonders zur Weihnachtszeit.",
+      "reindling": "Kärntner Hefekuchen aus dem Reindl mit Zimt, Zucker, Rosinen und oft Nüssen.",
+      "striezel": "Geflochtenes süßes Hefeteiggebäck, klassisch zu Ostern, Allerheiligen oder Weihnachten.",
+      "pinze": "Traditionelles süßes Ostergebäck aus Hefeteig mit leicht anis- oder zitronenartiger Note.",
+      "topfennockerl": "Weiche, gekochte Nockerl aus Topfen, Ei, Grieß/Mehl und Butter, meist mit Frucht oder Bröseln serviert.",
+      "topfenkolatsche": "Gebäck aus Germ- oder Plunderteig mit einer cremigen Topfenfülle.",
+      "mozartkugel": "Süßigkeit aus Pistazienmarzipan, Nougat und Edelbitterschokolade, benannt nach Wolfgang Amadeus Mozart.",
+      "vanillekipferl": "Kleines, mürbes Kipferlgebäck mit Nüssen oder Mandeln, in Vanillezucker gewälzt.",
+      "cremeschnitte": "Mehlschichtige Süßspeise aus Blätterteig mit einer dicken Schicht Vanillecreme und meist Schlagobers oder Staubzucker.",
+      "schaumrolle": "Knusprige Blätterteigrolle, gefüllt mit süßem Schlagobers bzw. Baisercreme.",
+      "gugelhupf": "Rührkuchen in einer typischen Kranz- bzw. Gugelhupfform mit Mittelkamin, oft als Marmor- oder Nussvariante.",
+      "germknödel": "Gedämpfter Knödel aus süßem Hefeteig, traditionell gefüllt mit Powidl (Zwetschkenmus) und serviert mit zerlassener Butter, Mohn und Zucker – oft auch mit Vanillesauce.",
+      "sachertorte": "Schokoladentorte aus Wien (1832 von Franz Sacher entwickelt) mit dünner Marillenmarmeladenschicht und glatter Schokoglasur.",
+      "apfelstrudel": "Dünn ausgerollter Strudelteig mit einer Fülle aus säuerlichen Äpfeln, Rosinen, Zimt und gerösteten Bröseln.",
+      "kaiserschmarrn": "In der Pfanne gebackener, locker zerrissener Eierkuchenteig mit Rosinen und Puderzucker, traditionell mit Zwetschkenröster serviert.",
+      "topfenstrudel": "Strudel mit einer weichen Fülle aus Topfen, Ei, Zucker und oft Rosinen oder Zitronenschale.",
+      "palatschinken": "Dünne, in der Pfanne gebackene Pfannkuchen aus Mehl, Milch und Ei, meist gefüllt mit Marillenmarmelade, Topfen oder Nussfülle.",
+      "marillenknödel": "Knödel mit ganzen oder halbierten Marillen im Kern, gekocht und meist in gerösteten Butterbröseln gewälzt.",
+      "zwetschkenknödel": "Knödel aus Erdäpfel-, Topfen- oder Brandteig, gefüllt mit Zwetschken (oft mit einem Stück Zucker im Kern).",
+      "salzburger nockerl": "Süßes Soufflé aus Ei, Zucker und wenig Mehl, das in drei hohen Spitzen gebacken wird und an schneebedeckte Salzburger Hügel erinnern soll.",
+      "buchteln": "Weiche, dicht aneinander gebackene Hefeteig-Gebäckstücke – oft mit Powidl-, Topfen- oder Marmeladenfülle.",
+      "linzer torte": "Mürbteigkuchen mit Nüssen und Zimt, meist mit Ribiselmarmelade (Johannisbeermarmelade) und einem Teiggitter darüber.",
+      "krapfen": "In heißem Fett ausgebackenes Hefeteiggebäck, klassisch mit Marillenmarmelade gefüllt und gezuckert.",
+      "mohnnudeln": "Geformte Teignudeln (meist aus Erdäpfelteig), geschwenkt in gemahlenem Mohn, Butter und Zucker.",
+      "punschkrapfen": "Kleines Würfelgebäck aus Biskuit, Marmelade und Rum-/Punscharoma mit rosa Zuckerguss.",
+      "kardinalschnitte": "Schnittkuchen aus abwechselnden Streifen von Biskuit- und Baisermasse, meist mit Kaffeecreme gefüllt.",
+      "großglockner": "Mit 3.798 m ü. A. der höchste Berg Österreichs; liegt an der Grenze zwischen Kärnten und Osttirol (Tirol) in der Glocknergruppe.",
+      "wildspitze": "Mit 3.768 m ü. A. der höchste Berg Tirols und der zweithöchste Berg Österreichs; Hauptgipfel der Ötztaler Alpen.",
+      "dachstein": "Markanter Kalkstock an der Grenze zwischen Oberösterreich und der Steiermark (Hoher Dachstein: 2.995 m ü. A.).",
+      "großvenediger": "Mit 3.657 m ü. A. der höchste Gipfel der Venedigergruppe an der Grenze zwischen Osttirol und dem Land Salzburg.",
+      "schneeberg": "Mit 2.076 m ü. A. der höchste Berg Niederösterreichs und der östlichste Zweitausender der Alpen.",
+      "kitzsteinhorn": "3.203 m hoher Gletscherberg in den Hohen Tauern (Land Salzburg) oberhalb von Kaprun.",
+      "hahnenkamm": "Berg bei Kitzbühel in Tirol (1.712 m ü. A.), bekannt für die Streif-Abfahrt beim Hahnenkammrennen.",
+      "patscherkofel": "2.246 m hoher Hausberg südlich von Innsbruck in den Tuxer Alpen.",
+      "schöckl": "1.445 m hoher Hausberg nördlich von Graz in der Steiermark.",
+      "hochkönig": "Mit 2.941 m ü. A. der höchste Gipfel der Berchtesgadener Alpen im Land Salzburg bei Mühlbach und Bischofshofen.",
+      "grünberg": "984 m hoher Hausberg von Gmunden am Traunsee in Oberösterreich, erreichbar mit der Grünberg-Seilbahn.",
+      "feuerkogel": "Hochplateau (ca. 1.592 m ü. A.) im Höllengebirge bei Ebensee am Traunsee in Oberösterreich.",
+      "sonnblick": "3.106 m hoher Gipfel der Goldberggruppe an der Grenze zwischen Salzburg und Kärnten mit dem Observatorium Hoher Sonnblick.",
+      "arnold schwarzenegger": "In Thal bei Graz (Steiermark) geborener Bodybuilder, Schauspieler und früherer Gouverneur von Kalifornien.",
+      "schwarzenegger": "Arnold Schwarzenegger – in Thal bei Graz (Steiermark) geborener Bodybuilder, Schauspieler und früherer Gouverneur von Kalifornien.",
+      "nikola tesla": "Erfinder und Elektrotechniker (1856–1943), geboren in Smiljan (damals Kaisertum Österreich), mit Studienbezug in Graz und prägenden Arbeiten zu Wechselstrom.",
+      "tesla": "Nikola Tesla (1856–1943) – Erfinder und Elektrotechniker, geboren in Smiljan (damals Kaisertum Österreich) mit Studienbezug in Graz.",
+      "adolf hitler": "In Braunau am Inn (Oberösterreich) geborener Politiker (1889–1945) und Diktator des NS-Regimes.",
+      "hitler": "Adolf Hitler (1889–1945) – in Braunau am Inn (Oberösterreich) geborener Diktator des NS-Regimes.",
+      "wolfgang amadeus mozart": "In Salzburg geborener Komponist (1756–1791) der Wiener Klassik.",
+      "mozart": "Wolfgang Amadeus Mozart (1756–1791) – in Salzburg geborener Komponist der Wiener Klassik.",
+      "sisi": "Elisabeth von Österreich-Ungarn (1837–1898), durch Heirat mit Kaiser Franz Joseph I. Kaiserin von Österreich.",
+      "kaiser franz joseph": "Franz Joseph I. (1830–1916), von 1848 bis 1916 Kaiser von Österreich.",
+      "maria theresia": "Regentin der Habsburgermonarchie (1717–1780), die im 18. Jahrhundert umfassende Verwaltungs-, Schul- und Steuerreformen anstieß.",
+      "niki lauda": "Dreimaliger Formel-1-Weltmeister (1949–2019) aus Wien und späterer Luftfahrtunternehmer.",
+      "falco": "Wiener Musiker (Johann Hölzel, 1957–1998), bekannt durch Hits wie 'Der Kommissar' und 'Rock Me Amadeus'.",
+      "sigmund freud": "In Wien wirkender Neurologe und Begründer der Psychoanalyse (1856–1939).",
+      "gustav klimt": "Wiener Maler (1862–1918) und Mitbegründer der Wiener Secession (Jugendstil).",
+      "lobmeyr": "Unternehmen J. & L. Lobmeyr – 1823 in Wien gegründetes Traditionsunternehmen für Kristallglas und Beleuchtung.",
+      "j. & l. lobmeyr": "1823 in Wien gegründetes Unternehmen für Kristallglaswaren, Trinkgläser und Leuchter.",
+      "red bull": "1984 gegründetes Unternehmen mit Sitz in Fuschl am See (Salzburg), bekannt für Energy-Drinks sowie Engagement im Sport und in den Medien.",
+      "swarovski": "1895 gegründetes Unternehmen mit Sitz in Wattens (Tirol), bekannt für geschliffenes Kristallglas, Schmuck und Optik.",
+      "omv": "Integriertes Energie- und Chemieunternehmen mit Konzernsitz in Wien.",
+      "spar": "Handelsunternehmen mit Ursprung in den Niederlanden und starker eigener Landesorganisation in Österreich (Sitz in Salzburg).",
+      "manner": "1890 in Wien gegründetes Süßwarenunternehmen, besonders bekannt für Neapolitaner-Waffeln.",
+      "almdudler": "1957 in Wien entwickeltes Kräuterlimonaden-Getränk und gleichnamige Marke.",
+      "ktm": "Motorradhersteller mit Sitz in Mattighofen (Oberösterreich), bekannt für Straßen- und Offroad-Motorräder.",
+      "voestalpine": "Stahl- und Technologiekonzern mit Sitz in Linz (Oberösterreich).",
+      "austrian airlines": "Fluggesellschaft Österreichs mit Heimatflughafen Wien-Schwechat.",
+      "doppelmayr": "Seilbahnhersteller mit Sitz in Wolfurt (Vorarlberg).",
+      "rosenbauer": "Hersteller von Feuerwehrfahrzeugen und Löschtechnik mit Sitz in Leonding (Oberösterreich).",
+      "zotter": "Schokoladenhersteller mit Sitz in Riegersburg (Steiermark).",
+      "pinzgauer": "Geländewagen-Modellreihe von Steyr-Puch (ab 1971 in Österreich entwickelt und gebaut).",
+      "steyr-puch pinzgauer": "Geländewagen-Modellreihe von Steyr-Puch (ab 1971 in Österreich entwickelt und gebaut).",
+      "pinzgau milch": "Molkerei- und Milchprodukte-Unternehmen mit Standort in Maishofen (Salzburg)."
+    };
+
+    function buildExplanation(canonical, tier, category) {
+      const cleanKey = canonical.toLowerCase().split(" (")[0].trim();
+      if (ANSWER_DESCRIPTIONS[cleanKey]) return ANSWER_DESCRIPTIONS[cleanKey];
+      const lowerFull = canonical.toLowerCase();
+      if (ANSWER_DESCRIPTIONS[lowerFull]) return ANSWER_DESCRIPTIONS[lowerFull];
+      if (category.includes("Seen")) return `${canonical} ist ein See in Österreich.`;
+      if (category.includes("Mehlspeise") || category.includes("Süßes")) return `${canonical} ist eine süße Mehlspeise bzw. Süßspeise aus der österreichischen Küche.`;
+      if (category.includes("Berg")) return `${canonical} ist ein Berg in Österreich.`;
+      if (category.includes("Austriazismen")) return `„${canonical}“ ist ein im österreichischen Deutsch gebräuchlicher Ausdruck.`;
+      if (category.includes("Persönlichkeiten")) return `${canonical} ist eine Persönlichkeit mit Bezug zu Österreich.`;
+      if (category.includes("Städte")) return `${canonical} ist eine Stadt oder Gemeinde in Österreich.`;
+      if (category.includes("Flüsse")) return `${canonical} ist ein Fluss oder Bach in Österreich.`;
+      if (category.includes("Marken")) return `${canonical} ist eine Marke bzw. ein Unternehmen mit Bezug zu Österreich.`;
+      return `${canonical} ist ein Bauwerk, Stift, Schloss oder eine Burg in Österreich.`;
+    }
+
+    let currentRound = 0;
+    let totalAltitude = 0;
+    let timeLeft = ROUND_TIME;
+    let timerInterval = null;
+    let spotlightTimeout = null;
+    let history = [];
+    let currentSuggestion = null;
+    let wrongAttempts = [];
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const endScreen = document.getElementById("endScreen");
+    const dbCounterSub = document.getElementById("dbCounterSub");
+
+    const roundPill = document.getElementById("roundPill");
+    const altitudePill = document.getElementById("altitudePill");
+    const glocknerStage = document.getElementById("glocknerStage");
+    const climberGroup = document.getElementById("climberGroup");
+    const fullRoutePath = document.getElementById("fullRoutePath");
+    const climbedRoutePath = document.getElementById("climbedRoutePath");
+    const auraRingOuter = document.getElementById("auraRingOuter");
+    const auraRingInner = document.getElementById("auraRingInner");
+    const auraStarburst = document.getElementById("auraStarburst");
+    const motionStreaksGroup = document.getElementById("motionStreaksGroup");
+    const tierBadgeRibbon = document.getElementById("tierBadgeRibbon");
+    const ribbonBg = document.getElementById("ribbonBg");
+    const ribbonTierText = document.getElementById("ribbonTierText");
+    const signpostBg = document.getElementById("signpostBg");
+    const signpostSubText = document.getElementById("signpostSubText");
+    const spotlightTierLabel = document.getElementById("spotlightTierLabel");
+    const spotlightGainLabel = document.getElementById("spotlightGainLabel");
+    const spotlightSkipBtn = document.getElementById("spotlightSkipBtn");
+    const spotlightBackdrop = document.getElementById("spotlightBackdrop");
+
+    const zoneLabel = document.getElementById("zoneLabel");
+    const timerText = document.getElementById("timerText");
+    const timerBar = document.getElementById("timerBar");
+
+    const questionArea = document.getElementById("questionArea");
+    const resultArea = document.getElementById("resultArea");
+    const categoryLabel = document.getElementById("categoryLabel");
+    const questionText = document.getElementById("questionText");
+    const answerForm = document.getElementById("answerForm");
+    const answerInput = document.getElementById("answerInput");
+    const autocorrectBar = document.getElementById("autocorrectBar");
+    const notFoundBanner = document.getElementById("notFoundBanner");
+    const attemptCountLabel = document.getElementById("attemptCountLabel");
+    const triedList = document.getElementById("triedList");
+
+    dbCounterSub.textContent = `Gipfelsturm auf den Großglockner • ${TOTAL_DB_ENTRIES.toLocaleString("de-AT")} Einträge`;
+
+    function endMountainSpotlight() {
+      if (spotlightTimeout) {
+        clearTimeout(spotlightTimeout);
+        spotlightTimeout = null;
+      }
+      document.body.classList.remove("spotlight-active");
+      glocknerStage.style.transform = "";
+      climberGroup.classList.remove(
+        "surge-standard",
+        "surge-insider",
+        "surge-deep",
+        "surge-austrillion"
+      );
+      auraRingOuter.classList.remove(
+        "aura-standard",
+        "aura-insider",
+        "aura-deep",
+        "aura-austrillion"
+      );
+      auraRingInner.classList.remove(
+        "aura-standard",
+        "aura-insider",
+        "aura-deep",
+        "aura-austrillion"
+      );
+      if (tierBadgeRibbon) {
+        tierBadgeRibbon.classList.remove(
+          "ribbon-anim-standard",
+          "ribbon-anim-insider",
+          "ribbon-anim-deep",
+          "ribbon-anim-austrillion"
+        );
+      }
+    }
+
+    function runMountainSpotlightForTier(tierKey, metersGained) {
+      endMountainSpotlight();
+      const cfg = TIER_CONFIG[tierKey];
+      if (!cfg) return;
+
+      spotlightTierLabel.textContent = cfg.label;
+      spotlightGainLabel.textContent = `+${metersGained} m`;
+      spotlightTierLabel.style.color = cfg.auraColor;
+
+      ribbonBg.setAttribute("stroke", cfg.auraColor);
+      ribbonBg.setAttribute("fill", cfg.auraColor + "22");
+      ribbonTierText.setAttribute("fill", cfg.auraColor);
+      ribbonTierText.textContent = cfg.banner;
+      if (tierBadgeRibbon && cfg.ribbonAnimClass) {
+        tierBadgeRibbon.classList.add(cfg.ribbonAnimClass);
+      }
+
+      signpostBg.setAttribute("stroke", cfg.auraColor);
+      signpostSubText.textContent = cfg.sub;
+
+      auraRingOuter.setAttribute("stroke", cfg.auraColor);
+      auraRingInner.setAttribute("stroke", cfg.auraColor);
+      auraRingOuter.classList.add(cfg.auraClass);
+      auraRingInner.classList.add(cfg.auraClass);
+
+      if (auraStarburst) {
+        auraStarburst.style.opacity = cfg.showBurst ? "1" : "0";
+      }
+      if (motionStreaksGroup) {
+        motionStreaksGroup.setAttribute("stroke", cfg.auraColor);
+        motionStreaksGroup.style.opacity = cfg.streakOpacity;
+      }
+
+      climberGroup.classList.add(cfg.surgeClass);
+      document.body.classList.add("spotlight-active");
+
+      const altRatio = Math.min(1, Math.max(0, totalAltitude / MAX_ALTITUDE));
+      const finalScale = (cfg.spotlightScale + altRatio * 0.1).toFixed(2);
+      glocknerStage.style.transform = `translate(-50%, 50%) scale(${finalScale})`;
+
+      spotlightTimeout = setTimeout(() => {
+        endMountainSpotlight();
+      }, cfg.durationMs);
+    }
+
+    spotlightSkipBtn.addEventListener("click", endMountainSpotlight);
+    spotlightBackdrop.addEventListener("click", endMountainSpotlight);
+
+    function altitudeToTargetY(alt) {
+      const anchors = [
+        [0, 815],
+        [1000, 740],
+        [2000, 545],
+        [3000, 340],
+        [MAX_ALTITUDE, 105]
+      ];
+      if (alt <= 0) return 815;
+      if (alt >= MAX_ALTITUDE) return 105;
+      for (let i = 0; i < anchors.length - 1; i++) {
+        const [a1, y1] = anchors[i];
+        const [a2, y2] = anchors[i + 1];
+        if (alt >= a1 && alt <= a2) {
+          const frac = (alt - a1) / (a2 - a1);
+          return y1 + frac * (y2 - y1);
+        }
+      }
+      return 815;
+    }
+
+    function getPathLengthForTargetY(targetY, totalLen) {
+      if (targetY >= 815) return 0;
+      if (targetY <= 105) return totalLen;
+      const samples = 240;
+      let bestLen = 0;
+      let bestDiff = Infinity;
+      for (let i = 0; i <= samples; i++) {
+        const len = (totalLen * i) / samples;
+        const p = fullRoutePath.getPointAtLength(len);
+        const diff = Math.abs(p.y - targetY);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestLen = len;
+        }
+      }
+      return bestLen;
+    }
+
+    function updateClimberOnMountain(clampedAltitude) {
+      const clamped = Math.min(MAX_ALTITUDE, Math.max(0, clampedAltitude));
+      const totalLen = fullRoutePath.getTotalLength();
+      const targetY = altitudeToTargetY(clamped);
+      const targetLen = clamped >= MAX_ALTITUDE ? totalLen : getPathLengthForTargetY(targetY, totalLen);
+      const pt = fullRoutePath.getPointAtLength(targetLen);
+
+      climberGroup.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+
+      const ratio = totalLen > 0 ? targetLen / totalLen : 0;
+      const steps = Math.max(2, Math.floor(ratio * 70));
+      let d = "";
+      for (let i = 0; i <= steps; i++) {
+        const p = fullRoutePath.getPointAtLength((targetLen * i) / steps);
+        d += (i === 0 ? `M ${p.x.toFixed(1)} ${p.y.toFixed(1)}` : ` L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+      }
+      climbedRoutePath.setAttribute("d", d);
+    }
+
+    function normalize(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/ä/g, "ae")
+        .replace(/ö/g, "oe")
+        .replace(/ü/g, "ue")
+        .replace(/ß/g, "ss")
+        .replace(/[^a-z0-9]/g, "");
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function buildRoundIndex(qIndex) {
+      if (flatAnswerCache.has(qIndex)) {
+        return flatAnswerCache.get(qIndex);
+      }
+      const q = QUESTIONS_DB[qIndex];
+      const list = [];
+      const exactMap = new Map();
+      const wordMap = new Map();
+      const seenNorms = new Set();
+
+      for (const tier of ["austrillion", "deep", "insider", "standard"]) {
+        for (const ans of q.answers[tier]) {
+          const norm = normalize(ans);
+          if (!norm || seenNorms.has(norm)) continue;
+          seenNorms.add(norm);
+          const entry = { canonical: ans, norm, tier };
+          list.push(entry);
+          exactMap.set(norm, entry);
+
+          const words = ans
+            .toLowerCase()
+            .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+            .split(/[^a-z0-9]+/)
+            .filter(w => w.length >= 4);
+          for (const w of words) {
+            if (!wordMap.has(w)) wordMap.set(w, entry);
+          }
+
+          const VARIANT_PREFIXES = ["", "der ", "die ", "das ", "st. ", "sankt "];
+          const VARIANT_SUFFIXES = ["", " see", "berg", "spitze", "klamm", "stift", "schloss", "burg"];
+          for (const p of VARIANT_PREFIXES) {
+            for (const s of VARIANT_SUFFIXES) {
+              if (!p && !s) continue;
+              const cand = `${p}${ans}${s}`.replace(/\s+/g, " ").trim();
+              const cNorm = normalize(cand);
+              if (cNorm && !exactMap.has(cNorm)) {
+                exactMap.set(cNorm, { canonical: cand, norm: cNorm, tier });
+              }
+            }
+          }
+        }
+      }
+
+      const indexObj = { list, exactMap, wordMap };
+      flatAnswerCache.set(qIndex, indexObj);
+      return indexObj;
+    }
+
+    function findMatch(rawInput, qIndex) {
+      const normIn = normalize(rawInput);
+      if (!normIn || normIn.length < 2) return null;
+
+      const { list, exactMap, wordMap } = buildRoundIndex(qIndex);
+
+      if (exactMap.has(normIn)) {
+        const item = exactMap.get(normIn);
+        return {
+          canonical: item.canonical,
+          tier: item.tier,
+          corrected: item.canonical.toLowerCase() !== rawInput.trim().toLowerCase()
+        };
+      }
+
+      if (normIn.length >= 4 && wordMap.has(normIn)) {
+        const item = wordMap.get(normIn);
+        return {
+          canonical: item.canonical,
+          tier: item.tier,
+          corrected: item.canonical.toLowerCase() !== rawInput.trim().toLowerCase()
+        };
+      }
+
+      if (normIn.length < 6) return null;
+
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (Math.abs(item.norm.length - normIn.length) > 1) continue;
+        if (levenshtein(normIn, item.norm) === 1) {
+          return {
+            canonical: item.canonical,
+            tier: item.tier,
+            corrected: true
+          };
+        }
+      }
+
+      return null;
+    }
+
+    function findLiveSuggestion(rawInput, qIndex) {
+      const normIn = normalize(rawInput);
+      if (!normIn || normIn.length < 6) return null;
+      const { list, exactMap } = buildRoundIndex(qIndex);
+
+      if (exactMap.has(normIn)) return null;
+
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (Math.abs(item.norm.length - normIn.length) <= 1 && levenshtein(normIn, item.norm) === 1) {
+          return item.canonical;
+        }
+      }
+      return null;
+    }
+
+    function updateAltitudeUI() {
+      const clamped = Math.min(totalAltitude, MAX_ALTITUDE);
+      altitudePill.textContent = `⛰️ ${clamped.toLocaleString("de-AT")} m / 3.798 m`;
+      updateClimberOnMountain(clamped);
+
+      if (clamped < 1200) {
+        zoneLabel.textContent = "🌲 Zone 1: Talboden & Alm (0 – 1.200 m)";
+        document.body.style.background = "linear-gradient(180deg, #38bdf8 0%, #0284c7 50%, #0f172a 100%)";
+      } else if (clamped < 2400) {
+        zoneLabel.textContent = "🪨 Zone 2: Fels & Geröll (1.200 – 2.400 m)";
+        document.body.style.background = "linear-gradient(180deg, #0284c7 0%, #1d4ed8 50%, #0f172a 100%)";
+      } else if (clamped < 3300) {
+        zoneLabel.textContent = "❄️ Zone 3: Pasterze & Gletschereis (2.400 – 3.300 m)";
+        document.body.style.background = "linear-gradient(180deg, #1e3a8a 0%, #1e1b4b 55%, #090d16 100%)";
+      } else {
+        zoneLabel.textContent = "✝️ Zone 4: Gipfelgrat Großglockner (3.300 – 3.798 m)";
+        document.body.style.background = "linear-gradient(180deg, #312e81 0%, #0f172a 60%, #020617 100%)";
+      }
+    }
+
+    function switchScreen(screen) {
+      [startScreen, gameScreen, endScreen].forEach(s => s.classList.remove("active"));
+      screen.classList.add("active");
+    }
+
+    function startGame() {
+      endMountainSpotlight();
+      currentRound = 0;
+      totalAltitude = 0;
+      history = [];
+      updateAltitudeUI();
+      switchScreen(gameScreen);
+      loadRound();
+    }
+
+    function loadRound() {
+      endMountainSpotlight();
+      buildRoundIndex(currentRound);
+      const q = QUESTIONS_DB[currentRound];
+      roundPill.textContent = `Runde ${currentRound + 1} / ${QUESTIONS_DB.length}`;
+      categoryLabel.textContent = `Runde ${currentRound + 1} • ${q.category}`;
+      questionText.textContent = q.question;
+
+      wrongAttempts = [];
+      currentSuggestion = null;
+      notFoundBanner.classList.remove("visible");
+      autocorrectBar.innerHTML = "";
+      triedList.textContent = "";
+      answerInput.value = "";
+
+      questionArea.style.display = "block";
+      resultArea.style.display = "none";
+      answerInput.focus();
+
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = ROUND_TIME;
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timeLeft -= 0.25;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleTimeout();
+        }
+      }, 250);
+    }
+
+    function updateTimerDisplay() {
+      const sec = Math.max(0, Math.ceil(timeLeft));
+      timerText.textContent = `⏱️ ${sec}s`;
+      const pct = Math.max(0, (timeLeft / ROUND_TIME) * 100);
+      timerBar.style.width = `${pct}%`;
+    }
+
+    function handleTimeout() {
+      history.push({
+        question: QUESTIONS_DB[currentRound].question,
+        answer: "Zeit abgelaufen",
+        tier: "miss",
+        meters: 0
+      });
+
+      document.getElementById("resTierBadge").className = "tier-badge tier-miss";
+      document.getElementById("resTierBadge").textContent = "⏱️ Zeit abgelaufen";
+      document.getElementById("resAcNote").style.display = "none";
+      document.getElementById("resAnswerTitle").textContent = "Kein Treffer in dieser Runde";
+      document.getElementById("resMeters").textContent = "+0 m";
+      document.getElementById("resComment").textContent = "Die Zeit ist abgelaufen – weiter zur nächsten Etappe.";
+      document.getElementById("nextRoundBtn").textContent =
+        currentRound + 1 < QUESTIONS_DB.length ? "Weiter klettern →" : "Gipfel-Auswertung ansehen 🏔️";
+
+      questionArea.style.display = "none";
+      resultArea.style.display = "block";
+    }
+
+    answerInput.addEventListener("input", () => {
+      const val = answerInput.value;
+      const suggestion = findLiveSuggestion(val, currentRound);
+      currentSuggestion = suggestion;
+
+      if (suggestion) {
+        autocorrectBar.innerHTML = `
+          <button type="button" class="ac-chip" id="applyAcBtn">
+            Meintest du <strong>${suggestion}</strong>? (Tab / Klick)
+          </button>
+        `;
+        document.getElementById("applyAcBtn").addEventListener("click", () => {
+          answerInput.value = suggestion;
+          autocorrectBar.innerHTML = "";
+          currentSuggestion = null;
+          answerInput.focus();
+        });
+      } else {
+        autocorrectBar.innerHTML = "";
+      }
+    });
+
+    answerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && currentSuggestion) {
+        e.preventDefault();
+        answerInput.value = currentSuggestion;
+        autocorrectBar.innerHTML = "";
+        currentSuggestion = null;
+      }
+    });
+
+    function handleAnswerSubmit(e) {
+      if (e) e.preventDefault();
+      const raw = answerInput.value.trim();
+      if (!raw) return;
+
+      const match = findMatch(raw, currentRound);
+
+      if (!match) {
+        wrongAttempts.push(raw);
+        notFoundBanner.classList.add("visible");
+        notFoundBanner.querySelector("span").textContent = "❌ Nicht gefunden.";
+        attemptCountLabel.textContent = `${wrongAttempts.length} Versuch${wrongAttempts.length > 1 ? "e" : ""}`;
+        triedList.textContent = `Versucht: ${wrongAttempts.join(", ")}`;
+
+        answerInput.classList.remove("shake");
+        void answerInput.offsetWidth;
+        answerInput.classList.add("shake");
+        answerInput.value = "";
+        autocorrectBar.innerHTML = "";
+        currentSuggestion = null;
+        answerInput.focus();
+        return;
+      }
+
+      clearInterval(timerInterval);
+      const cfg = TIER_CONFIG[match.tier];
+      const nextRawAlt = totalAltitude + cfg.meters;
+      const austrillionHitsCount = history.filter(h => h.tier === "austrillion").length + (match.tier === "austrillion" ? 1 : 0);
+      const isLastRound = currentRound === QUESTIONS_DB.length - 1;
+      const allNineAustrillion = isLastRound && austrillionHitsCount === QUESTIONS_DB.length;
+      totalAltitude = allNineAustrillion ? MAX_ALTITUDE : Math.min(MAX_ALTITUDE - 1, nextRawAlt);
+      updateAltitudeUI();
+
+      history.push({
+        question: QUESTIONS_DB[currentRound].question,
+        answer: match.canonical,
+        tier: match.tier,
+        meters: cfg.meters
+      });
+
+      const badge = document.getElementById("resTierBadge");
+      badge.className = `tier-badge ${cfg.cls}`;
+      badge.textContent = cfg.label;
+
+      const acNote = document.getElementById("resAcNote");
+      if (match.corrected) {
+        acNote.style.display = "inline-block";
+        acNote.textContent = `Korrigiert: „${raw}“ → „${match.canonical}“`;
+      } else {
+        acNote.style.display = "none";
+      }
+
+      document.getElementById("resAnswerTitle").textContent = match.canonical;
+      document.getElementById("resMeters").textContent = `+${cfg.meters} m`;
+      document.getElementById("resComment").textContent = buildExplanation(
+        match.canonical,
+        match.tier,
+        QUESTIONS_DB[currentRound].category
+      );
+
+      document.getElementById("nextRoundBtn").textContent =
+        currentRound + 1 < QUESTIONS_DB.length ? "Weiter klettern →" : "Gipfel-Auswertung ansehen 🏔️";
+
+      questionArea.style.display = "none";
+      resultArea.style.display = "block";
+
+      runMountainSpotlightForTier(match.tier, cfg.meters);
+    }
+    answerForm.addEventListener("submit", handleAnswerSubmit);
+    const submitBtnEl = answerForm.querySelector(".submit-btn");
+    if (submitBtnEl) {
+      submitBtnEl.addEventListener("click", (e) => {
+        e.preventDefault();
+        handleAnswerSubmit(e);
+      });
+    }
+
+    document.getElementById("nextRoundBtn").addEventListener("click", () => {
+      endMountainSpotlight();
+      currentRound++;
+      if (currentRound < QUESTIONS_DB.length) {
+        loadRound();
+      } else {
+        showEndScreen();
+      }
+    });
+
+    function showEndScreen() {
+      endMountainSpotlight();
+      updateAltitudeUI();
+      switchScreen(endScreen);
+      const austrillionCount = history.filter(h => h.tier === "austrillion").length;
+      const reachedSummit = totalAltitude >= MAX_ALTITUDE && austrillionCount === QUESTIONS_DB.length;
+
+      document.getElementById("endRankBadge").textContent = reachedSummit
+        ? "✝️ GIPFELSIEG! 3.798 m ERREICHT!"
+        : totalAltitude >= 2400
+        ? "🦅 Hochalpin-Aufstieg"
+        : totalAltitude >= 1200
+        ? "🧗 Bergaufstieg"
+        : "🥾 Talaufstieg";
+
+      document.getElementById("finalAltitudeText").textContent = `${totalAltitude.toLocaleString("de-AT")} m / 3.798 m`;
+
+      const HS_KEY = "austrillion_glockner_highscore_v1";
+      let hsData = { bestAltitude: 0, bestAustrillion: 0, gamesPlayed: 0 };
+      try {
+        const saved = JSON.parse(localStorage.getItem(HS_KEY));
+        if (saved && typeof saved.bestAltitude === "number") hsData = saved;
+      } catch (e) {}
+
+      const isNewRecord = totalAltitude > hsData.bestAltitude || (totalAltitude === hsData.bestAltitude && austrillionCount > hsData.bestAustrillion && totalAltitude > 0);
+      hsData.gamesPlayed = (hsData.gamesPlayed || 0) + 1;
+      if (totalAltitude > hsData.bestAltitude) hsData.bestAltitude = totalAltitude;
+      if (austrillionCount > (hsData.bestAustrillion || 0)) hsData.bestAustrillion = austrillionCount;
+      try {
+        localStorage.setItem(HS_KEY, JSON.stringify(hsData));
+      } catch (e) {}
+
+      document.getElementById("highscoreValueText").textContent = `${hsData.bestAltitude.toLocaleString("de-AT")} m / 3.798 m`;
+      document.getElementById("highscoreMetaText").textContent = `(Max. Austrillion: ${hsData.bestAustrillion}/9 • Partien: ${hsData.gamesPlayed})`;
+      document.getElementById("newRecordBadge").style.display = isNewRecord ? "inline-block" : "none";
+      document.getElementById("finalSummarySub").textContent = reachedSummit
+        ? "Unglaublich! 9 von 9 Runden mit 'One in an Austrillion' gelöst – das Gipfelkreuz des Großglockners gehört dir!"
+        : `Austrillion-Treffer: ${austrillionCount} / ${QUESTIONS_DB.length}. Du kommst auch mit normalen Treffern gut hoch – ganz nach oben auf 3.798 m geht es nur mit den One-in-an-Austrillion-Treffern (es fehlen noch ${(MAX_ALTITUDE - totalAltitude).toLocaleString("de-AT")} m).`;
+
+      const list = document.getElementById("historyList");
+      list.innerHTML = history
+        .map(
+          (h, idx) => `
+          <div class="history-item">
+            <div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">Runde ${idx + 1}: ${h.question}</div>
+              <div style="font-weight:700; margin-top:2px;">${h.answer}</div>
+            </div>
+            <div style="font-weight:800; color:${h.meters > 0 ? "#fde047" : "#fca5a5"};">
+              +${h.meters} m
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("copyResultBtn").addEventListener("click", () => {
+      const squares = history
+        .map(h => {
+          if (h.tier === "austrillion") return "🟨";
+          if (h.tier === "deep") return "🟦";
+          if (h.tier === "insider") return "🟩";
+          if (h.tier === "standard") return "⬜";
+          return "🟥";
+        })
+        .join("");
+      const text = `🇦🇹 AUSTRILLION – Großglockner Edition
+⛰️ Höhe: ${totalAltitude} m / 3.798 m
+${squares}`;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("copyResultBtn");
+        btn.textContent = "✅ Kopiert!";
+        setTimeout(() => (btn.textContent = "📋 Ergebnis kopieren"), 2000);
+      });
+    });
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("restartBtn").addEventListener("click", startGame);
+
+    (function initPreviewQuestion() {
+      const q0 = QUESTIONS_DB[0];
+      if (q0) {
+        categoryLabel.textContent = `Runde 1 • ${q0.category}`;
+        questionText.textContent = q0.question;
+      }
+    })();
+    updateClimberOnMountain(0);
+    buildRoundIndex(0);
+  </script>
+</body>
+</html>
